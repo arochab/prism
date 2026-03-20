@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="business">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRISM — Analytical Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"]{--bg:#06090f;--bg2:#0c1119;--bg3:#111827;--card:rgba(255,255,255,0.032);--card-h:rgba(255,255,255,0.05);--card-a:rgba(255,255,255,0.068);--bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.13);--t1:#eaf0ff;--t2:rgba(234,240,255,0.58);--t3:rgba(234,240,255,0.30);--inv:#06090f;--ac:#00d4b8;--ac-d:rgba(0,212,184,0.11);--vi:#7c6fff;--ro:#ff6b8a;--am:#f5a623;--cy:#38bdf8;--gn:#22d3a0;--rd:#ff5a7e;--shd:0 1px 12px rgba(0,0,0,0.3);--bar:rgba(6,9,15,0.88);--aur:.09;--scr:rgba(255,255,255,0.08)}
+[data-theme="light"]{--bg:#f5f6f8;--bg2:#eceef1;--bg3:#fff;--card:rgba(0,0,0,0.022);--card-h:rgba(0,0,0,0.038);--card-a:rgba(0,0,0,0.055);--bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.13);--t1:#1a1d24;--t2:rgba(26,29,36,0.62);--t3:rgba(26,29,36,0.36);--inv:#fff;--ac:#00a896;--ac-d:rgba(0,168,150,0.09);--vi:#6554d4;--ro:#e8537a;--am:#d4911a;--cy:#2196c8;--gn:#1aab82;--rd:#d94565;--shd:0 1px 6px rgba(0,0,0,0.05);--bar:rgba(255,255,255,0.92);--aur:.035;--scr:rgba(0,0,0,0.1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:15px}
+body{font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+.m{font-family:'JetBrains Mono',monospace}
+.aur{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aur i{position:absolute;border-radius:50%;filter:blur(100px);opacity:var(--aur);animation:d 22s ease-in-out infinite alternate;display:block}
+.aur i:nth-child(1){width:520px;height:520px;background:var(--ac);top:-8%;left:-4%}
+.aur i:nth-child(2){width:420px;height:420px;background:var(--vi);top:36%;right:-8%;animation-delay:-8s}
+.aur i:nth-child(3){width:360px;height:360px;background:var(--ro);bottom:-4%;left:28%;animation-delay:-15s}
+@keyframes d{to{transform:translate(30px,-22px) scale(1.05)}}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+/* Topbar */
+.tb{display:flex;align-items:center;gap:10px;padding:0 16px;height:46px;background:var(--bar);backdrop-filter:blur(24px);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100}
+.br{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.84rem;letter-spacing:.06em;flex-shrink:0}
+.br svg{width:18px;height:18px}.br em{color:var(--ac);font-style:normal;font-weight:500;font-size:.68rem}
+.nv{display:flex;gap:1px;margin-left:8px}
+.nv button{background:none;border:none;color:var(--t3);padding:5px 12px;font:500 .76rem/1 'DM Sans',sans-serif;border-radius:5px;cursor:pointer;transition:.18s;position:relative}
+.nv button:hover{color:var(--t2);background:var(--card)}.nv button.on{color:var(--t1);background:var(--card-a)}
+.nv button.on::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:12px;height:2px;background:var(--ac);border-radius:1px}
+.sp{flex:1}
+.tg{background:var(--card);border:1px solid var(--bdr);border-radius:5px;display:flex;overflow:hidden;flex-shrink:0}
+.tg button{background:none;border:none;color:var(--t3);padding:4px 9px;font:500 .66rem/1 'DM Sans',sans-serif;cursor:pointer;transition:.18s}
+.tg button:hover{color:var(--t2)}.tg button.on{background:var(--ac);color:var(--inv);font-weight:600}
+.tt button.on{background:var(--card-a);color:var(--t1)}
+/* Intent */
+.ib{display:flex;gap:4px;padding:7px 16px;background:var(--card);border-bottom:1px solid var(--bdr)}.ib.hd{display:none}
+.ib button{background:none;border:1px solid transparent;color:var(--t3);padding:4px 10px;font:500 .68rem/1 'DM Sans',sans-serif;border-radius:16px;cursor:pointer;transition:.18s}
+.ib button:hover{color:var(--t2);border-color:var(--bdr)}.ib button.on{background:var(--ac);color:var(--inv);border-color:var(--ac);font-weight:600}
+.ib [data-i="anomaly"].on{background:var(--ro);border-color:var(--ro)}.ib [data-i="growth"].on{background:var(--vi);border-color:var(--vi)}
+.ib [data-i="quality"].on{background:var(--am);border-color:var(--am)}.ib [data-i="diagnostic"].on{background:var(--cy);border-color:var(--cy)}
+/* Main */
+.mn{flex:1;padding:16px;max-width:1240px;margin:0 auto;width:100%}
+.vw{display:none;animation:fu .22s ease}.vw.on{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+/* Cards */
+.c{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:15px;box-shadow:var(--shd);transition:border-color .18s}
+.c:hover{border-color:var(--bdr2)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.ct{font-weight:600;font-size:.82rem}
+.b{font:500 .62rem/1 'JetBrains Mono',monospace;padding:2px 6px;border-radius:3px;background:var(--ac-d);color:var(--ac)}
+/* Upload */
+.uz{border:2px dashed var(--bdr2);border-radius:16px;padding:48px 28px;text-align:center;cursor:pointer;transition:.18s;max-width:580px;margin:40px auto}
+.uz:hover,.uz.dg{border-color:var(--ac);background:var(--ac-d)}
+.uz h2{font-size:1.1rem;font-weight:700;margin-bottom:4px}.uz p{color:var(--t2);font-size:.82rem;margin-bottom:14px}
+.uz .h{font-size:.69rem;color:var(--t3);margin-top:11px}
+.ub{display:inline-flex;align-items:center;gap:5px;background:var(--ac);color:var(--inv);padding:7px 18px;border:none;border-radius:6px;font:600 .82rem/1 'DM Sans',sans-serif;cursor:pointer;transition:.18s}
+.ub:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.fc{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;justify-content:center}
+.fp{display:flex;align-items:center;gap:3px;background:var(--card-a);border:1px solid var(--bdr2);border-radius:4px;padding:3px 8px;font:500 .7rem/1 'JetBrains Mono',monospace;color:var(--t2)}
+.fp .r{color:var(--ac);font-size:.64rem}.fp .x{background:none;border:none;color:var(--t3);cursor:pointer;font-size:.8rem;padding:0 1px}.fp .x:hover{color:var(--ro)}
+.pb{height:2px;background:var(--card);border-radius:1px;overflow:hidden;margin-top:14px;max-width:340px;margin-inline:auto}
+.pb .f{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--vi));border-radius:1px;transition:width .4s}
+/* ═══ COCKPIT ═══ */
+.hero-banner{border-radius:12px;padding:22px 24px 18px;margin-bottom:14px;border:1px solid var(--bdr);position:relative;overflow:hidden}
+.hero-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--card-a),transparent 60%);pointer-events:none}
+.hero-banner *{position:relative}
+.hb-label{font-size:.66rem;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:6px}
+.hb-headline{font-size:1.15rem;font-weight:700;line-height:1.35;margin-bottom:10px;max-width:700px}
+.hb-metrics{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px}
+.hb-m{min-width:100px}.hb-m .lb{font-size:.64rem;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-bottom:1px}
+.hb-m .vl{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.hb-m .dt{font-size:.69rem;font-weight:600;margin-top:1px}.hb-m .dt.up{color:var(--gn)}.hb-m .dt.dn{color:var(--rd)}
+.hb-sub{font-size:.76rem;color:var(--t2);line-height:1.5;margin-top:6px}
+/* Primary signal */
+.ps-card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;margin-bottom:12px;border-left:3px solid var(--ac)}
+.ps-card.warning{border-left-color:var(--am)}.ps-card.critical{border-left-color:var(--ro)}.ps-card.opportunity{border-left-color:var(--vi)}
+.ps-label{font-size:.64rem;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:4px}
+.ps-text{font-size:.86rem;line-height:1.55;color:var(--t1);font-weight:500}
+.ps-why{font-size:.78rem;color:var(--t2);margin-top:4px;line-height:1.5}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+/* Section */
+.sh{font-size:.72rem;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}.sh:first-child{margin-top:0}
+/* Insights */
+.il{display:flex;flex-direction:column;gap:4px}
+.in{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:5px;background:rgba(255,255,255,.012);border-left:3px solid var(--ac);font-size:.78rem;line-height:1.5;color:var(--t2)}
+[data-theme="light"] .in{background:rgba(0,0,0,.018)}
+.in.warning{border-left-color:var(--am)}.in.critical{border-left-color:var(--ro)}.in.opportunity{border-left-color:var(--vi)}
+.in .tg{font:600 .58rem/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:3px;white-space:nowrap;flex-shrink:0}
+.tg.signal{background:var(--ac-d);color:var(--ac)}.tg.warning{background:rgba(245,166,35,.11);color:var(--am)}.tg.critical{background:rgba(255,107,138,.11);color:var(--ro)}.tg.opportunity{background:rgba(124,111,255,.11);color:var(--vi)}
+/* Actions */
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.ac{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;transition:.18s}.ac:hover{border-color:var(--bdr2)}
+.ac .ai{font-size:.95rem;margin-bottom:3px}.ac .at{font-weight:600;font-size:.8rem;margin-bottom:2px}.ac .ad{font-size:.72rem;color:var(--t2);line-height:1.4}
+/* Bars */
+.chb{width:100%;min-height:130px;display:flex;align-items:flex-end;justify-content:center;padding:6px 12px 20px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:100px}
+.bar{width:20px;border-radius:3px 3px 0 0;transition:.18s;position:relative}.bar:hover{filter:brightness(1.15)}
+.bar-l{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:500 .54rem/1 'JetBrains Mono',monospace;color:var(--t3);white-space:nowrap}
+/* Corr */
+.cw{overflow-x:auto}
+.cg{display:grid;gap:1px;font-size:.64rem;border-radius:4px;overflow:hidden}
+.cc{display:flex;align-items:center;justify-content:center;padding:4px 2px;font-family:'JetBrains Mono',monospace;font-weight:500;min-height:26px}
+.cc.hd{background:var(--card);color:var(--t3);font-size:.58rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:76px}
+/* Model */
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:12px}
+.mc{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px}
+.mc .ml{font-size:.64rem;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;font-weight:500;margin-bottom:2px}
+.mc .mv{font-size:1rem;font-weight:700}.mc .ms2{font-size:.7rem;color:var(--t2);margin-top:1px}
+.jl{display:flex;flex-direction:column;gap:4px}
+.ji{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border:1px solid var(--bdr);border-radius:6px;font-size:.76rem;transition:.18s}.ji:hover{border-color:var(--bdr2)}
+.jd{width:7px;height:7px;border-radius:50%;flex-shrink:0}.jd.safe{background:var(--gn)}.jd.risky{background:var(--ro)}.jd.ambiguous{background:var(--am)}
+.jt{flex:1}.jt .jm{font-weight:600;color:var(--t1)}.jt .js{font-size:.68rem;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.tl{display:flex;flex-direction:column;gap:4px}
+.ti{padding:8px 11px;border-radius:6px;background:var(--card);border:1px solid var(--bdr);cursor:pointer;transition:.18s}
+.ti:hover{border-color:var(--bdr2)}.ti.on{border-color:var(--ac);background:var(--card-a)}
+.ti .tn{font-weight:600;font-size:.78rem}.ti .tm{font:400 .66rem/1 'JetBrains Mono',monospace;color:var(--t3);margin-top:1px;display:flex;gap:6px;align-items:center}
+.tr{font-size:.58rem;font-weight:600;padding:1px 5px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em}
+.tr.fact{background:rgba(0,212,184,.11);color:var(--ac)}.tr.dim{background:rgba(124,111,255,.11);color:var(--vi)}.tr.unknown{background:var(--card-a);color:var(--t3)}
+.qb{font:500 .6rem/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:3px}
+.qb.good{background:rgba(34,211,160,.09);color:var(--gn)}.qb.warn{background:rgba(245,166,35,.09);color:var(--am)}.qb.bad{background:rgba(255,90,126,.09);color:var(--rd)}
+.colg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px}
+.colc{padding:8px 9px;border-radius:5px;background:var(--card);border:1px solid var(--bdr)}
+.colc .cn{font:600 .72rem/1 'JetBrains Mono',monospace;margin-bottom:2px}.colc .ct{font:400 .64rem/1 'JetBrains Mono',monospace}.colc .cs{font:400 .64rem/1.4 'DM Sans',sans-serif;color:var(--t3);margin-top:2px}
+/* Deliver */
+.dp{display:flex;flex-direction:column;gap:12px}
+.dt2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.dt2 h2{font-size:.98rem;font-weight:700}
+.eb{display:flex;gap:4px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border:1px solid var(--bdr);border-radius:5px;background:var(--card);color:var(--t2);font:500 .74rem/1 'DM Sans',sans-serif;cursor:pointer;transition:.18s}
+.btn:hover{border-color:var(--bdr2);color:var(--t1)}.btn-p{background:var(--ac);color:var(--inv);border-color:var(--ac);font-weight:600}.btn-p:hover{filter:brightness(1.1)}
+.ms3{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 20px}
+.ms3 h3{font-size:.84rem;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.mb{font-size:.78rem;line-height:1.7;color:var(--t2)}.mb strong{color:var(--t1);font-weight:600}
+.mb ul{padding-left:15px;margin:4px 0}.mb li{margin-bottom:3px}
+.kt{width:100%;border-collapse:collapse;font-size:.74rem}
+.kt th{text-align:left;padding:7px 10px;font-weight:600;color:var(--t3);font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr)}
+.kt td{padding:7px 10px;border-bottom:1px solid var(--bdr);color:var(--t2)}.kt tr:hover td{background:var(--card-h)}
+.kt .v{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--t1)}
+/* Empty */
+.ey{text-align:center;padding:40px 16px;color:var(--t3)}.ey h3{font-size:.9rem;color:var(--t2);margin-bottom:4px}.ey p{font-size:.78rem}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scr);border-radius:2px}
+@media(max-width:700px){.tb{flex-wrap:wrap;height:auto;padding:6px 10px;gap:4px}.mn{padding:10px}}
+</style>
+</head>
+<body>
+<div class="aur"><i></i><i></i><i></i></div>
+<div class="app">
+<header class="tb">
+  <div class="br"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" stroke="var(--ac)"/><line x1="12" y1="2" x2="12" y2="22" stroke="var(--ac)" opacity=".3"/><line x1="2" y1="8.5" x2="22" y2="15.5" stroke="var(--ac)" opacity=".3"/></svg>PRISM <em>v1</em></div>
+  <nav class="nv" id="nav"><button class="on" data-v="upload">Ingest</button><button data-v="canvas">Canvas</button><button data-v="model">Model</button><button data-v="deliver">Deliver</button></nav>
+  <div class="sp"></div>
+  <div class="tg" id="mt"><button class="on" data-m="business">Business</button><button data-m="analyst">Analyst</button></div>
+  <div class="tg tt" id="tt"><button data-t="light">☀</button><button class="on" data-t="dark">☾</button></div>
+</header>
+<div class="ib hd" id="ib"><button class="on" data-i="executive">Executive</button><button data-i="diagnostic">Diagnostic</button><button data-i="growth">Growth</button><button data-i="anomaly">Anomaly</button><button data-i="quality">Quality</button></div>
+<main class="mn">
+  <div class="vw on" id="vw-upload"><div class="uz" id="uz"><h2>Load your data</h2><p>Drop CSV files — PRISM auto-detects schemas, joins, and signals.</p><button class="ub" id="ub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Select CSV files</button><input type="file" id="fi" accept=".csv,.tsv" multiple hidden><div class="fc" id="fc"></div><p class="h">Multi-table · auto-join · auto-schema · auto-signals</p><div class="pb" id="pb" style="display:none"><div class="f" id="pf"></div></div></div></div>
+  <div class="vw" id="vw-canvas"><div class="ey" id="ce"><h3>No data loaded</h3><p>Ingest CSV files to activate the decision cockpit.</p></div><div id="cc" style="display:none"></div></div>
+  <div class="vw" id="vw-model"><div class="ey" id="me"><h3>No data loaded</h3><p>Ingest CSV files to see the data model.</p></div><div id="mo" style="display:none"></div></div>
+  <div class="vw" id="vw-deliver"><div class="ey" id="de"><h3>No data loaded</h3><p>Ingest CSV files to generate the executive pack.</p></div><div id="dl" style="display:none"></div></div>
+</main>
+</div>
+<script>
+const S={tables:{},rels:[],intent:'executive',mode:'business',aTbl:null,insights:[],corr:null,heroes:[],dateCol:null};
+
+// Persist
+(function(){const t=localStorage.getItem('pt')||'dark',m=localStorage.getItem('pm')||'business';
+document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=m;S.mode=m;
+setTimeout(()=>{document.querySelectorAll('#tt button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+document.querySelectorAll('#mt button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));},0)})();
+document.getElementById('tt').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.theme=b.dataset.t;localStorage.setItem('pt',b.dataset.t);document.querySelectorAll('#tt button').forEach(x=>x.classList.toggle('on',x===b))};
+document.getElementById('mt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;document.documentElement.dataset.mode=b.dataset.m;localStorage.setItem('pm',b.dataset.m);document.querySelectorAll('#mt button').forEach(x=>x.classList.toggle('on',x===b));rv()};
+let av='upload';
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;av=b.dataset.v;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.vw').forEach(v=>v.classList.toggle('on',v.id==='vw-'+av));document.getElementById('ib').classList.toggle('hd',av!=='canvas'&&av!=='deliver');rv()};
+document.getElementById('ib').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.intent=b.dataset.i;document.querySelectorAll('#ib button').forEach(x=>x.classList.toggle('on',x===b));rv()};
+function rv(){if(!Object.keys(S.tables).length)return;if(av==='canvas')rC();if(av==='model')rM();if(av==='deliver')rD()}
+
+// ═══ CSV ═══
+function parseCSV(t){const f=t.split('\n')[0]||'';const d=f.split(';').length>f.split(',').length?';':',';
+const ls=[];let c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='"'){q=!q;c+=ch}else if(ch==='\n'&&!q){ls.push(c);c=''}else c+=ch}
+if(c.trim())ls.push(c);function sp(l){const cs=[];let cl='',q2=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"')q2=!q2;else if(ch===d&&!q2){cs.push(cl.trim());cl=''}else if(ch!=='\r')cl+=ch}cs.push(cl.trim());return cs}
+const h=sp(ls[0]||''),rs=[];for(let i=1;i<ls.length;i++){const r=sp(ls[i]);if(r.length>=h.length-1&&r.length<=h.length+1&&r.some(v=>v!=='')){while(r.length<h.length)r.push('');if(r.length>h.length)r.length=h.length;rs.push(r)}}return{headers:h,rows:rs,delim:d}}
+
+function dType(vs){let n=0,dt=0,e=0;const s=vs.slice(0,300);for(const v of s){if(!v||v===''){e++;continue}if(!isNaN(v.replace(',','.'))&&v!==''){n++;continue}if(/^\d{4}[-\/]\d{2}/.test(v)||/^\d{2}[-\/]\d{2}[-\/]\d{4}/.test(v)){dt++;continue}}
+const vl=s.length-e;if(!vl)return'empty';if(n/vl>.85)return'numeric';if(dt/vl>.6)return'date';return'text'}
+function toN(v){if(v==null||v==='')return NaN;return parseFloat(String(v).replace(',','.'))}
+function cStat(vs,tp){const s={nulls:0,us:new Set(),total:vs.length};
+if(tp==='numeric'){const ns=[];for(const v of vs){if(!v||v===''){s.nulls++;continue}const n=toN(v);if(!isNaN(n)){ns.push(n);s.us.add(n)}else s.nulls++}
+ns.sort((a,b)=>a-b);if(ns.length){s.min=ns[0];s.max=ns[ns.length-1];s.mean=ns.reduce((a,b)=>a+b,0)/ns.length;s.median=ns[Math.floor(ns.length/2)];s.std=Math.sqrt(ns.reduce((a,b)=>a+(b-s.mean)**2,0)/ns.length);s.cv=s.mean?s.std/Math.abs(s.mean):0;
+// IQR outlier count
+const q1=ns[Math.floor(ns.length*.25)],q3=ns[Math.floor(ns.length*.75)],iqr=q3-q1;s.outliers=ns.filter(v=>v<q1-1.5*iqr||v>q3+1.5*iqr).length}}
+else{for(const v of vs){if(!v||v==='')s.nulls++;else s.us.add(v)}}
+s.uc=s.us.size;s.np=s.total?s.nulls/s.total:0;delete s.us;return s}
+
+// ═══ TABLE CLASSIFICATION ═══
+function classT(t){const nc=t.types.filter(x=>x==='numeric').length,r=nc/(t.headers.length||1);
+const nm=(t.dn||'').toLowerCase();if(/^fact/i.test(nm)||/^f_/i.test(nm))return'fact';if(/^dim/i.test(nm)||/^d_/i.test(nm))return'dim';
+if(r>.5&&t.rows.length>80)return'fact';const tc=t.types.filter(x=>x==='text').length;const lc=t.sa.filter(s=>s.uc<50&&s.uc>0).length;
+if(tc>nc&&lc>tc*.4&&t.rows.length<500)return'dim';return'unknown'}
+function grain(t){const cs=[];t.headers.forEach((h,i)=>{if(t.types[i]!=='numeric'&&t.sa[i].uc>1&&t.sa[i].uc<t.rows.length*.8)cs.push({c:h,u:t.sa[i].uc})});
+cs.sort((a,b)=>b.u-a.u);for(const c of cs)if(Math.abs(c.u-t.rows.length)/t.rows.length<.15)return c.c;
+if(cs.length>=2){const p=cs[0].u*cs[1].u;if(Math.abs(p-t.rows.length)/t.rows.length<.3)return cs[0].c+' × '+cs[1].c}
+return cs.length?cs.map(c=>c.c).slice(0,3).join(', '):'1 row = 1 record'}
+
+// ═══ SMARTER RELATION DETECTION ═══
+function dRels(ts){const rs=[],ns=Object.keys(ts);
+for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ts[ns[i]],b=ts[ns[j]];
+for(const ha of a.headers)for(const hb of b.headers){
+  // Match: exact name, or suffix pattern (brand_key ↔ brand_key, brand_id ↔ brand_id)
+  const la=ha.toLowerCase(),lb=hb.toLowerCase();
+  let match=la===lb;
+  if(!match){// Try: colA = tableB_name + _id/key, or vice versa
+    const sA=la.replace(/(_id|_key|_code)$/,''),sB=lb.replace(/(_id|_key|_code)$/,'');
+    if(sA===sB&&sA!==la&&sB!==lb)match=true;
+    if(!match&&(la===ns[j].toLowerCase()+'_id'||la===ns[j].toLowerCase()+'_key'))if(lb==='id'||lb===la)match=true;
+    if(!match&&(lb===ns[i].toLowerCase()+'_id'||lb===ns[i].toLowerCase()+'_key'))if(la==='id'||la===lb)match=true;
+  }
+  if(!match)continue;
+  const ia=a.headers.indexOf(ha),ib=b.headers.indexOf(hb);
+  const va=new Set(a.rows.map(r=>r[ia]).filter(v=>v)),vb=new Set(b.rows.map(r=>r[ib]).filter(v=>v));
+  if(!va.size||!vb.size)continue;
+  let o=0;for(const v of va)if(vb.has(v))o++;const p=o/Math.min(va.size,vb.size);
+  if(p>.3&&o>1){const exists=rs.some(r=>r.from===ns[i]&&r.to===ns[j]&&r.keyA===ha);
+    if(!exists)rs.push({from:ns[i],to:ns[j],keyA:ha,keyB:hb,key:ha,overlap:p,oc:o,safety:p>.9?'safe':p>.65?'ambiguous':'risky'})}
+}}return rs}
+
+// ═══ PEARSON ═══
+function pearson(x,y){const ps=[];for(let i=0;i<Math.min(x.length,y.length);i++){const a=toN(x[i]),b=toN(y[i]);if(!isNaN(a)&&!isNaN(b))ps.push([a,b])}
+if(ps.length<5)return null;const n=ps.length;let sx=0,sy=0,sxy=0,sx2=0,sy2=0;
+for(const[a,b]of ps){sx+=a;sy+=b;sxy+=a*b;sx2+=a*a;sy2+=b*b}
+const dn=Math.sqrt((n*sx2-sx*sx)*(n*sy2-sy*sy));return dn===0?0:(n*sxy-sx*sy)/dn}
+
+function bCorr(ts){const cs=[];for(const[nm,t]of Object.entries(ts))t.headers.forEach((h,i)=>{if(t.types[i]==='numeric')cs.push({t:nm,h,vs:t.rows.map(r=>r[i])})});
+const rk=cs.map(c=>{const ns=c.vs.map(toN).filter(v=>!isNaN(v));if(!ns.length)return{...c,vr:0};const m=ns.reduce((a,b)=>a+b,0)/ns.length;
+return{...c,vr:ns.reduce((a,b)=>a+(b-m)**2,0)/ns.length}}).sort((a,b)=>b.vr-a.vr).slice(0,10);
+if(rk.length<2)return null;const mx=[];
+for(let i=0;i<rk.length;i++){mx[i]=[];for(let j=0;j<rk.length;j++){if(i===j){mx[i][j]=1;continue}
+const a=rk[i],b=rk[j];if(a.t===b.t){mx[i][j]=pearson(a.vs,b.vs);continue}
+const rl=S.rels.find(r=>(r.from===a.t&&r.to===b.t)||(r.from===b.t&&r.to===a.t));
+if(!rl){mx[i][j]=null;continue}const ta=S.tables[a.t],tb=S.tables[b.t];
+const ka=ta.headers.findIndex(h=>h.toLowerCase()===rl.keyA.toLowerCase()),kb=tb.headers.findIndex(h=>h.toLowerCase()===rl.keyB.toLowerCase());
+const ca=ta.headers.indexOf(a.h),cb=tb.headers.indexOf(b.h);if(ka<0||kb<0){mx[i][j]=null;continue}
+const lk={};for(const r of tb.rows){const k=r[kb];if(!lk[k])lk[k]=[];lk[k].push(toN(r[cb]))}
+const pa=[],pb2=[];for(const r of ta.rows){const k=r[ka],bv=lk[k];if(bv&&bv.length){const av2=toN(r[ca]);if(!isNaN(av2)){const bm=bv.reduce((s,v)=>s+v,0)/bv.length;if(!isNaN(bm)){pa.push(String(av2));pb2.push(String(bm))}}}}
+mx[i][j]=pearson(pa,pb2)}}return{cols:rk,matrix:mx}}
+
+// ═══ HEROES — semantic, intent-aware ═══
+function sHeroes(ts){const hs=[],pts=[{p:/revenue|sales|income|turnover|chiffre/i,l:'Revenue',f:'currency',w:10},{p:/spend|cost|budget|expense/i,l:'Spend',f:'currency',w:9},{p:/roas|roi|return/i,l:'ROAS',f:'ratio',w:8},{p:/margin|marge|profit/i,l:'Margin',f:'pct',w:8},{p:/impression|views|reach/i,l:'Impressions',f:'number',w:6},{p:/click|clic/i,l:'Clicks',f:'number',w:5},{p:/conversion|cvr/i,l:'Conversions',f:'number',w:7},{p:/score|index|nps/i,l:'Score',f:'number',w:5},{p:/count|quantity|qty|volume|units/i,l:'Volume',f:'number',w:4}];
+const used=new Set();for(const[tn,t]of Object.entries(ts))t.headers.forEach((h,i)=>{if(t.types[i]!=='numeric')return;
+for(const pt of pts){if(pt.p.test(h)&&!used.has(pt.l)){const vs=t.rows.map(r=>toN(r[i])).filter(v=>!isNaN(v));if(!vs.length)return;
+const sum=vs.reduce((a,b)=>a+b,0),mn=sum/vs.length;
+// Smarter trend: use date column if available
+let delta=0;const dateIdx=t.types.indexOf('date');
+if(dateIdx>=0&&t.rows.length>10){const pairs=t.rows.map(r=>({d:r[dateIdx],v:toN(r[i])})).filter(p=>!isNaN(p.v)&&p.d).sort((a,b)=>a.d.localeCompare(b.d));
+if(pairs.length>10){const mid=Math.floor(pairs.length/2);const m1=pairs.slice(0,mid).reduce((s,p)=>s+p.v,0)/mid;const m2=pairs.slice(mid).reduce((s,p)=>s+p.v,0)/(pairs.length-mid);delta=m1>0?(m2-m1)/m1:0}}
+else{const mid=Math.floor(vs.length/2);if(mid>0){const m1=vs.slice(0,mid).reduce((a,b)=>a+b,0)/mid;const m2=vs.slice(mid).reduce((a,b)=>a+b,0)/(vs.length-mid);delta=m1>0?(m2-m1)/m1:0}}
+hs.push({label:pt.l,col:h,table:tn,fmt:pt.f,value:pt.f==='ratio'||pt.f==='pct'?mn:sum,mean:mn,delta,weight:pt.w});used.add(pt.l);break}}});
+if(hs.length<3)for(const[tn,t]of Object.entries(ts))t.headers.forEach((h,i)=>{if(t.types[i]!=='numeric'||hs.find(m=>m.col===h)||hs.length>=6)return;if(/rate|ratio|pct|percent/i.test(h))return;
+const vs=t.rows.map(r=>toN(r[i])).filter(v=>!isNaN(v));if(!vs.length)return;hs.push({label:h,col:h,table:tn,fmt:'number',value:vs.reduce((a,b)=>a+b,0),mean:0,delta:0,weight:1})});
+hs.sort((a,b)=>b.weight-a.weight);return hs.slice(0,6)}
+
+// ═══ INSIGHTS ═══
+function gIns(intent){const ins=[],seen=new Set(),biz=S.mode==='business';
+function add(tp,tx,pr){const k=tx.substring(0,80);if(seen.has(k))return;seen.add(k);ins.push({type:tp,text:tx,priority:pr,why:''})}
+for(const[tn,t]of Object.entries(S.tables))t.headers.forEach((h,i)=>{const st=t.sa[i],tp=t.types[i];
+if(st.np>.1){const pr=intent==='quality'?10:3;add('warning',biz?`"${h}" in ${tn} has ${(st.np*100).toFixed(0)}% missing data — may skew results.`:`${tn}.${h}: ${(st.np*100).toFixed(1)}% null.`,pr)}
+if(tp==='numeric'&&st.cv>2)add('critical',biz?`"${h}" is extremely volatile — treat aggregates with caution.`:`${tn}.${h} CV=${st.cv.toFixed(2)}.`,intent==='anomaly'?10:2);
+if(tp==='numeric'&&st.outliers>0&&st.outliers<(t.rows.length*.05)){add('critical',biz?`${st.outliers} unusual value(s) in "${h}" — investigate before acting.`:`${tn}.${h}: ${st.outliers} IQR outlier(s).`,intent==='anomaly'?10:4)}
+if(tp==='text'&&st.uc>1&&st.uc<30){const fr={};t.rows.forEach(r=>{const v=r[i];if(v)fr[v]=(fr[v]||0)+1});const so=Object.entries(fr).sort((a,b)=>b[1]-a[1]);
+const pct=so[0]?so[0][1]/t.rows.length:0;if(pct>.4)add('signal',biz?`"${so[0][0]}" dominates "${h}" at ${(pct*100).toFixed(0)}% — concentration risk?`:`${tn}: "${so[0][0]}" is ${(pct*100).toFixed(0)}% of ${h}.`,intent==='executive'?7:3)}
+if(tp==='numeric'&&(intent==='growth'||intent==='executive')){const vs=t.rows.map(r=>toN(r[i])).filter(v=>!isNaN(v));if(vs.length>12){
+const q1=vs.slice(0,Math.floor(vs.length/4)),q4=vs.slice(Math.floor(vs.length*3/4));
+const m1=q1.reduce((a,b)=>a+b,0)/q1.length,m4=q4.reduce((a,b)=>a+b,0)/q4.length;
+if(m1>0&&(m4-m1)/m1>.15)add('opportunity',biz?`"${h}" is up ${((m4-m1)/m1*100).toFixed(0)}% — a growth vector worth exploring.`:`${tn}.${h} +${((m4-m1)/m1*100).toFixed(0)}% Q4/Q1.`,intent==='growth'?10:6);
+if(m1>0&&(m4-m1)/m1<-.15)add('warning',biz?`"${h}" dropped ${Math.abs((m4-m1)/m1*100).toFixed(0)}% — needs investigation.`:`${tn}.${h} ${((m4-m1)/m1*100).toFixed(0)}% Q4/Q1.`,intent==='growth'?10:6)}}});
+for(const r of S.rels)add('signal',biz?`"${r.from}" connects to "${r.to}" via "${r.key}" — cross-analysis enabled.`:`FK: ${r.from}.${r.keyA} ↔ ${r.to}.${r.keyB} (${(r.overlap*100).toFixed(0)}%, ${r.safety}).`,intent==='executive'?8:5);
+if(intent==='executive'){const tot=Object.values(S.tables).reduce((s,t)=>s+t.rows.length,0);
+add('signal',biz?`${Object.keys(S.tables).length} dataset(s) loaded with ${tot.toLocaleString()} records.`:`${Object.keys(S.tables).length} tables, ${tot.toLocaleString()} rows, ${S.rels.length} FKs.`,9)}
+ins.sort((a,b)=>b.priority-a.priority);return ins}
+
+function fmt(v,f){if(v==null||isNaN(v))return'—';if(f==='currency'){if(Math.abs(v)>=1e9)return(v/1e9).toFixed(1)+'B';if(Math.abs(v)>=1e6)return(v/1e6).toFixed(1)+'M';if(Math.abs(v)>=1e3)return(v/1e3).toFixed(1)+'K';return v.toFixed(0)}
+if(f==='pct')return(v*100).toFixed(1)+'%';if(f==='ratio')return v.toFixed(2)+'x';if(Math.abs(v)>=1e6)return(v/1e6).toFixed(1)+'M';if(Math.abs(v)>=1e3)return(v/1e3).toFixed(1)+'K';return v.toLocaleString(undefined,{maximumFractionDigits:1})}
+function cCol(r){if(r==null)return'var(--card)';const a=Math.abs(r);return r>0?`rgba(0,212,184,${a*.45})`:`rgba(255,107,138,${a*.45})`}
+function iH(i){return`<div class="in ${i.type}"><span class="tg ${i.type}">${i.type.toUpperCase()}</span><span>${i.text}</span></div>`}
+
+// ═══ HEADLINE GENERATOR ═══
+function headline(){const h=S.heroes;const ins=S.insights;const i=S.intent;
+if(i==='anomaly'){const cr=ins.filter(x=>x.type==='critical');return cr.length?`${cr.length} anomaly signal(s) detected — review before acting.`:'No anomalies detected in this dataset.'}
+if(i==='growth'){const op=ins.filter(x=>x.type==='opportunity');const wn=ins.filter(x=>x.type==='warning'&&x.priority>=6);return op.length?`${op.length} growth vector(s) identified.${wn.length?' '+wn.length+' declining metric(s) need attention.':''}`:'No clear growth patterns found — consider a different time window.'}
+if(i==='quality'){const wn=ins.filter(x=>x.type==='warning');return wn.length?`${wn.length} data quality issue(s) found — resolve before modeling.`:'Data quality looks clean across all tables.'}
+if(i==='diagnostic'){const cr=ins.filter(x=>x.type==='critical'||x.type==='warning');return cr.length?`${cr.length} performance signal(s) flagged for investigation.`:'No performance issues detected.'}
+// Executive
+if(!h.length)return'Data loaded — select metrics to begin analysis.';
+const top=h[0];const dir=top.delta>=0?'up':'down';const pct=Math.abs(top.delta*100).toFixed(0);
+return`${top.label} is ${fmt(top.value,top.fmt)} (${dir} ${pct}%).${S.rels.length?' Cross-table analysis available.':''}`}
+
+function implication(){const i=S.intent;
+if(i==='anomaly')return'Outliers may indicate data entry errors, system bugs, or genuine business events. Validate before escalating.';
+if(i==='growth')return'Growth signals suggest potential. Segment further to isolate the driver before committing resources.';
+if(i==='quality')return'Quality gaps can cascade into incorrect KPIs and flawed decisions. Fix at the source.';
+if(i==='diagnostic')return'Performance warnings suggest areas where the business may be losing efficiency or missing targets.';
+const cr=S.insights.filter(x=>x.type==='critical').length;
+return cr?'Critical signals require attention before sharing these numbers with stakeholders.':'The data supports a focused leadership review of the hero KPIs.'}
+
+// ═══ RENDER CANVAS ═══
+function rC(){if(!Object.keys(S.tables).length)return;document.getElementById('ce').style.display='none';
+const el=document.getElementById('cc');el.style.display='block';const ins=gIns(S.intent);S.insights=ins;const biz=S.mode==='business';
+const iN={executive:'Executive Brief',diagnostic:'Performance Diagnostic',growth:'Growth & Opportunity',anomaly:'Anomaly Watch',quality:'Data Quality'};
+const primary=ins[0];let h='';
+
+// Hero banner
+h+=`<div class="hero-banner"><div class="hb-label">${iN[S.intent]}</div>`;
+h+=`<div class="hb-headline">${headline()}</div>`;
+// Show hero metrics — reorder by intent
+let displayHeroes=[...S.heroes];
+if(S.intent==='growth')displayHeroes.sort((a,b)=>b.delta-a.delta);
+else if(S.intent==='anomaly')displayHeroes=displayHeroes.filter(m=>Math.abs(m.delta)>.05);
+h+=`<div class="hb-metrics">${(displayHeroes.length?displayHeroes:S.heroes).slice(0,biz?4:6).map(m=>`<div class="hb-m"><div class="lb">${m.label}</div><div class="vl">${fmt(m.value,m.fmt)}</div><div class="dt ${m.delta>=0?'up':'dn'}">${m.delta>=0?'↑':'↓'} ${Math.abs(m.delta*100).toFixed(1)}%</div></div>`).join('')}</div>`;
+if(biz)h+=`<div class="hb-sub">${implication()}</div>`;
+h+=`</div>`;
+
+// Primary signal (Business only)
+if(biz&&primary){h+=`<div class="ps-card ${primary.type}"><div class="ps-label">Primary Signal</div><div class="ps-text">${primary.text}</div></div>`}
+
+// Intent-specific blocks
+if(S.intent==='quality'){
+  // Quality: show data issues prominently
+  const qi=ins.filter(x=>x.type==='warning'||x.type==='critical');
+  if(qi.length){h+=`<div class="sh">Issues Found</div><div class="il">${qi.slice(0,8).map(iH).join('')}</div>`}
+  if(biz){h+=`<div class="sh">What To Fix</div>${rActs()}`}
+}else if(S.intent==='anomaly'){
+  const ai=ins.filter(x=>x.type==='critical');
+  h+=`<div class="sh">Anomalies</div><div class="il">${(ai.length?ai:ins).slice(0,8).map(iH).join('')}</div>`;
+  if(biz){h+=`<div class="sh">Next Steps</div>${rActs()}`}
+}else{
+  // Executive/Growth/Diagnostic: signals + actions
+  if(biz){
+    const ks=ins.filter(i=>i.priority>=6).slice(0,4);
+    if(ks.length){h+=`<div class="sh">Key Signals</div><div class="il">${ks.map(iH).join('')}</div>`}
+    h+=`<div class="sh">Recommended Actions</div>${rActs()}`;
+  }else{
+    h+=`<div class="sh">Signals <span class="b">${ins.length}</span></div><div class="il">${ins.slice(0,10).map(iH).join('')}</div>`;
+  }
+}
+
+// Evidence (distribution + correlations)
+if(S.intent!=='quality'){
+  h+=`<div class="g2" style="margin-top:12px">`;
+  h+=`<div class="c"><div class="ch"><span class="ct">${bestDistLabel()}</span></div>${rDist()}</div>`;
+  if(biz){h+=`<div class="c"><div class="ch"><span class="ct">Key Relationships</span></div>${rTopCorr()}</div>`}
+  else{h+=`<div class="c"><div class="ch"><span class="ct">Correlation</span><span class="b">${S.corr?.cols?.length||0}</span></div><div class="cw">${rCorrH()}</div></div>`}
+  h+=`</div>`;
+}
+
+// Analyst: cross-table
+if(!biz&&S.rels.length){const mt=bMTI();if(mt.length){h+=`<div class="sh" style="margin-top:12px">Cross-Table</div><div class="il">${mt.map(iH).join('')}</div>`}}
+
+el.innerHTML=h}
+
+function rActs(){const a=[],i=S.intent;
+if(i==='executive'){a.push({i:'🎯',t:'Align on KPIs',d:'Confirm hero metrics with stakeholders before planning.'});if(S.rels.length)a.push({i:'🔗',t:'Validate connections',d:'Cross-table links should be confirmed against source.'});if(S.insights.some(x=>x.type==='critical'))a.push({i:'⚠️',t:'Review alerts',d:'Critical signals need expert review.'})}
+else if(i==='growth'){a.push({i:'📈',t:'Segment growth vectors',d:'Drill into the dimensions driving growth.'});a.push({i:'📉',t:'Investigate declines',d:'Understand what is falling and why.'})}
+else if(i==='anomaly'){a.push({i:'🔬',t:'Validate outliers',d:'Check source data before acting on anomalies.'});a.push({i:'📊',t:'Set thresholds',d:'Create monitoring rules for detected patterns.'})}
+else if(i==='diagnostic'){a.push({i:'🩺',t:'Root-cause top warnings',d:'The top signals warrant drill-down analysis.'});a.push({i:'📋',t:'Compare periods',d:'Benchmark against prior periods.'})}
+else{a.push({i:'🧹',t:'Fix missing data',d:'Address null-rate issues at the source.'});a.push({i:'✅',t:'Validate joins',d:'Confirm detected relationships match your ERD.'})}
+return`<div class="ag">${a.map(x=>`<div class="ac"><div class="ai">${x.i}</div><div class="at">${x.t}</div><div class="ad">${x.d}</div></div>`).join('')}</div>`}
+
+// Smart distribution: use hero metric column, not first numeric
+function bestDistCol(){const hero=S.heroes[0];if(!hero)return null;const t=S.tables[hero.table];if(!t)return null;const idx=t.headers.indexOf(hero.col);if(idx<0||t.types[idx]!=='numeric')return null;return{table:hero.table,col:hero.col,idx,label:hero.label}}
+function bestDistLabel(){const bd=bestDistCol();return bd?`${bd.label} Distribution`:'Distribution'}
+function rDist(){const bd=bestDistCol();if(!bd){const f=Object.values(S.tables)[0];if(!f)return'';const ni=f.types.indexOf('numeric');if(ni<0)return'<div class="ey"><p>No numeric data.</p></div>';return rDistFrom(f.rows.map(r=>r[ni]))}
+return rDistFrom(S.tables[bd.table].rows.map(r=>r[bd.idx]))}
+function rDistFrom(raw){const vs=raw.map(toN).filter(v=>!isNaN(v));if(!vs.length)return'';const mx=Math.max(...vs);if(!mx)return'';
+const bk=10,st=mx/bk,cn=new Array(bk).fill(0);for(const v of vs)cn[Math.min(Math.floor(v/st),bk-1)]++;const mc=Math.max(...cn);
+const cl=['var(--ac)','var(--vi)','var(--cy)','var(--am)'];
+return`<div class="chb"><div class="bars">${cn.map((c,i)=>`<div class="bar" style="height:${Math.max(2,(c/mc)*95)}px;background:${cl[i%4]};opacity:${.4+(c/mc)*.6}"><span class="bar-l">${fmt(st*i,'number')}</span></div>`).join('')}</div></div>`}
+
+function rTopCorr(){const c=S.corr;if(!c?.matrix)return'<div style="padding:8px;color:var(--t3);font-size:.76rem">No correlations yet.</div>';
+const ps=[];for(let i=0;i<c.cols.length;i++)for(let j=i+1;j<c.cols.length;j++){const r=c.matrix[i][j];if(r!=null&&Math.abs(r)>.5)ps.push({a:c.cols[i],b:c.cols[j],r})}
+ps.sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));if(!ps.length)return'<div style="padding:8px;color:var(--t3);font-size:.76rem">No strong relationships found.</div>';
+return`<div class="il">${ps.slice(0,5).map(p=>{const d=p.r>0?'move together':'move inversely',s=Math.abs(p.r)>.85?'Very strong':Math.abs(p.r)>.7?'Strong':'Moderate';
+return`<div class="in ${p.r>0?'signal':'warning'}"><span class="tg ${p.r>0?'signal':'warning'}">${s}</span><span>"${p.a.h}" and "${p.b.h}" ${d} (${p.r.toFixed(2)})</span></div>`}).join('')}</div>`}
+
+function rCorrH(){const c=S.corr;if(!c?.cols?.length)return'<div class="ey"><p>Insufficient numeric columns.</p></div>';const n=c.cols.length;
+let h=`<div class="cg" style="grid-template-columns:76px repeat(${n},1fr)"><div class="cc hd"></div>`;
+for(const x of c.cols)h+=`<div class="cc hd" title="${x.t}.${x.h}">${x.h}</div>`;
+for(let i=0;i<n;i++){h+=`<div class="cc hd" title="${c.cols[i].t}">${c.cols[i].h}</div>`;for(let j=0;j<n;j++){const r=c.matrix[i][j];h+=`<div class="cc" style="background:${cCol(r)}">${r!=null?r.toFixed(2):'—'}</div>`}}
+return h+'</div>'}
+
+function bMTI(){const c=S.corr;if(!c?.matrix)return[];const o=[],seen=new Set();
+for(let i=0;i<c.cols.length;i++)for(let j=i+1;j<c.cols.length;j++){const r=c.matrix[i][j];if(r==null)continue;const a=c.cols[i],b=c.cols[j];if(a.t===b.t)continue;
+const k=a.t+a.h+b.t+b.h;if(seen.has(k))continue;seen.add(k);if(Math.abs(r)>.6)o.push({type:r>0?'signal':'warning',text:`${a.t}.${a.h} ↔ ${b.t}.${b.h} (r=${r.toFixed(2)}).`,priority:Math.abs(r)*10})}
+o.sort((a,b)=>b.priority-a.priority);return o.slice(0,6)}
+
+// ═══ RENDER MODEL ═══
+function rM(){if(!Object.keys(S.tables).length)return;document.getElementById('me').style.display='none';
+const el=document.getElementById('mo');el.style.display='block';const ns=Object.keys(S.tables);const tot=Object.values(S.tables).reduce((s,t)=>s+t.rows.length,0);const biz=S.mode==='business';let h='';
+// Data shape description (business)
+const facts=ns.filter(n=>classT(S.tables[n])==='fact'),dims=ns.filter(n=>classT(S.tables[n])==='dim');
+if(biz){h+=`<div class="c" style="margin-bottom:12px;padding:18px 20px"><div style="font-size:.82rem;line-height:1.6;color:var(--t2)">`;
+if(facts.length&&dims.length)h+=`<strong style="color:var(--t1)">Star schema detected.</strong> ${facts.length} metric table(s) and ${dims.length} reference table(s) connected via ${S.rels.length} relationship(s). This structure supports aggregation, slicing, and cross-dimensional analysis.`;
+else if(ns.length===1)h+=`<strong style="color:var(--t1)">Single table loaded.</strong> ${S.tables[ns[0]].rows.length} rows with ${S.tables[ns[0]].headers.length} columns. All analysis runs within this table.`;
+else h+=`<strong style="color:var(--t1)">${ns.length} tables loaded</strong> with ${S.rels.length} detected connection(s). ${S.rels.filter(r=>r.safety==='safe').length} safe join(s), ${S.rels.filter(r=>r.safety!=='safe').length} needing review.`;
+h+=`</div></div>`}
+// Summary cards
+h+=`<div class="ms"><div class="mc"><div class="ml">Tables</div><div class="mv">${ns.length}</div><div class="ms2">${tot.toLocaleString()} rows</div></div>`;
+h+=`<div class="mc"><div class="ml">Joins</div><div class="mv">${S.rels.length}</div><div class="ms2">${S.rels.filter(r=>r.safety==='safe').length} safe</div></div>`;
+const oq=gOQ();h+=`<div class="mc"><div class="ml">Quality</div><div class="mv">${oq.l}</div><div class="ms2">${oq.d}</div></div></div>`;
+// Joins
+if(S.rels.length){h+=`<div class="sh">Joins</div><div class="jl">${S.rels.map(r=>`<div class="ji"><div class="jd ${r.safety}"></div><div class="jt"><div class="jm">${r.from} ↔ ${r.to}</div><div class="js">${r.keyA}${r.keyA!==r.keyB?' → '+r.keyB:''} · ${(r.overlap*100).toFixed(0)}%${biz?'':' · '+r.oc+' shared'} · ${r.safety}</div></div></div>`).join('')}</div>`}
+// Tables
+h+=`<div class="sh">Tables</div><div class="tl">`;
+for(const n of ns){const t=S.tables[n];const rl=classT(t);t._rl=rl;const na=t.sa.reduce((s,st)=>s+st.np,0)/t.sa.length;
+const qc=na<.02?'good':na<.1?'warn':'bad',ql=na<.02?'Clean':na<.1?'Gaps':'Issues';
+h+=`<div class="ti ${S.aTbl===n?'on':''}" onclick="sTbl('${n}')"><div class="tn">${n}</div><div class="tm"><span>${t.rows.length}r · ${t.headers.length}c</span><span class="tr ${rl}">${rl}</span><span class="qb ${qc}">${ql}</span></div></div>`}
+h+=`</div><div id="td"></div>`;
+if(biz){h+=`<div class="sh" style="margin-top:12px">What You Can Analyze</div>${rAP()}`}
+else{h+=`<div class="sh" style="margin-top:12px">Modeling Recommendations</div>${rMR()}`}
+el.innerHTML=h;if(S.aTbl)rTD(S.aTbl)}
+function gOQ(){const avg=Object.values(S.tables).reduce((s,t)=>{const na=t.sa.reduce((ss,st)=>ss+st.np,0)/t.sa.length;return s+na},0)/Object.keys(S.tables).length;
+const tn=Object.values(S.tables).reduce((s,t)=>s+t.sa.reduce((ss,st)=>ss+st.nulls,0),0);
+return{l:avg<.02?'Excellent':avg<.05?'Good':avg<.1?'Acceptable':'Needs work',d:tn===0?'No missing values':`${tn.toLocaleString()} gaps`}}
+function rAP(){const ps=[];const nc=Object.values(S.tables).flatMap(t=>t.headers.filter((h,i)=>t.types[i]==='numeric'));
+if(nc.length>=2)ps.push({i:'📊',t:'Trend analysis',d:'Compare metrics and spot patterns.'});if(S.rels.length)ps.push({i:'🔗',t:'Cross-table',d:'Link tables to find drivers.'});
+if(nc.length>=3)ps.push({i:'🎯',t:'Correlation',d:'Which metrics move together.'});
+const tc=Object.values(S.tables).flatMap(t=>t.headers.filter((h,i)=>t.types[i]==='text'&&t.sa[i].uc<30&&t.sa[i].uc>1));
+if(tc.length)ps.push({i:'📋',t:'Segmentation',d:`Slice by ${tc.slice(0,3).join(', ')}.`});
+return`<div class="ag">${ps.map(p=>`<div class="ac"><div class="ai">${p.i}</div><div class="at">${p.t}</div><div class="ad">${p.d}</div></div>`).join('')}</div>`}
+function rMR(){const rs=[];if(Object.entries(S.tables).some(([,t])=>t._rl==='fact')&&Object.entries(S.tables).some(([,t])=>t._rl==='dim')&&S.rels.length)rs.push('Star schema detected — aggregation and slicing supported.');
+if(S.rels.some(r=>r.safety==='risky'))rs.push('Low-overlap joins — validate key integrity before cross-table work.');
+const hn=Object.entries(S.tables).flatMap(([n,t])=>t.headers.filter((h,i)=>t.sa[i].np>.2).map(h=>`${n}.${h}`));
+if(hn.length)rs.push(`High nulls: ${hn.slice(0,4).join(', ')}.`);if(!rs.length)rs.push('Model looks clean — no obvious issues.');
+return`<div class="il">${rs.map(r=>`<div class="in signal"><span class="tg signal">REC</span><span>${r}</span></div>`).join('')}</div>`}
+window.sTbl=function(n){S.aTbl=n;document.querySelectorAll('.ti').forEach(el=>el.classList.toggle('on',el.querySelector('.tn')?.textContent===n));rTD(n)};
+function rTD(n){const t=S.tables[n];if(!t)return;const el=document.getElementById('td');if(!el)return;const biz=S.mode==='business';const gr=grain(t);
+let h=`<div class="c" style="margin-top:8px"><div class="ch"><span class="ct">${n}</span><span class="b">${t.headers.length} cols · ${gr}</span></div>`;
+if(biz){h+=`<div style="display:flex;flex-wrap:wrap;gap:4px">`;t.headers.forEach((hd,i)=>{const tp=t.types[i];const cl=tp==='numeric'?'var(--ac)':tp==='date'?'var(--vi)':'var(--am)';
+h+=`<div style="padding:4px 8px;border-radius:4px;background:var(--card);border:1px solid var(--bdr);font-size:.74rem"><span style="font-weight:600">${hd}</span> <span style="color:${cl};font-size:.64rem" class="m">${tp}</span></div>`});h+=`</div>`}
+else{h+=`<div class="colg">${t.headers.map((hd,i)=>{const s=t.sa[i],tp=t.types[i];const cl=tp==='numeric'?'var(--ac)':tp==='date'?'var(--vi)':'var(--am)';
+let st=`${s.uc} unique · ${(s.np*100).toFixed(1)}% null`;if(tp==='numeric'&&s.min!=null)st+=`<br>${s.min.toLocaleString()} → ${s.max.toLocaleString()}<br>μ=${s.mean?.toLocaleString(undefined,{maximumFractionDigits:1})} σ=${s.std?.toLocaleString(undefined,{maximumFractionDigits:1})}`;
+return`<div class="colc"><div class="cn">${hd}</div><div class="ct" style="color:${cl}">${tp}</div><div class="cs">${st}</div></div>`}).join('')}</div>`;
+h+=`<div style="margin-top:8px;overflow-x:auto"><table class="kt"><thead><tr>${t.headers.map(hd=>`<th>${hd}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0,5).map(r=>`<tr>${r.map((v,i)=>`<td class="${t.types[i]==='numeric'?'v':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+h+=`</div>`;el.innerHTML=h}
+
+// ═══ RENDER DELIVER ═══
+function rD(){if(!Object.keys(S.tables).length)return;document.getElementById('de').style.display='none';
+const el=document.getElementById('dl');el.style.display='block';const ins=S.insights.length?S.insights:gIns(S.intent);
+const iL={executive:'Executive Brief',diagnostic:'Performance Diagnostic',growth:'Growth & Opportunity Scan',anomaly:'Anomaly Watch',quality:'Data Quality Review'}[S.intent];
+const dt=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+const tc=Object.keys(S.tables).length,tr=Object.values(S.tables).reduce((s,t)=>s+t.rows.length,0);
+const cr=ins.filter(i=>i.type==='critical'),wr=ins.filter(i=>i.type==='warning'),op=ins.filter(i=>i.type==='opportunity');
+
+let h=`<div class="dp"><div class="dt2"><h2>${iL}</h2><div class="eb">
+<button class="btn" onclick="cpM()">📋 Copy</button><button class="btn" onclick="dlMemo()">📄 Memo</button>
+<button class="btn" onclick="dlCSV()">📊 KPIs</button><button class="btn" onclick="dlTables()">🗂 Tables</button>
+<button class="btn btn-p" onclick="dlFull()">⬇ Full Pack</button></div></div>`;
+
+h+=`<div class="ms3"><h3>📋 Executive Summary</h3><div class="mb"><strong>${iL}</strong> — ${dt}<br>
+<strong>Scope:</strong> ${tc} table(s), ${tr.toLocaleString()} rows, ${S.rels.length} relationship(s).<br>
+<strong>Headline:</strong> ${headline()}<br><br>
+${ins.length} signal(s) detected: ${cr.length} critical, ${wr.length} warning(s), ${op.length} opportunity/ies.</div></div>`;
+
+h+=`<div class="ms3"><h3>🔍 Top Findings</h3><div class="mb"><ul>${ins.slice(0,6).map(i=>`<li><strong>[${i.type.toUpperCase()}]</strong> ${i.text}</li>`).join('')}</ul></div></div>`;
+
+h+=`<div class="ms3"><h3>💡 What This Means</h3><div class="mb">${implication()}</div></div>`;
+
+h+=`<div class="ms3"><h3>🎯 Recommended Actions</h3><div class="mb"><ul>${gAI().map(a=>`<li>${a}</li>`).join('')}</ul></div></div>`;
+
+h+=`<div class="ms3"><h3>⚠️ Risks & Caveats</h3><div class="mb"><ul>`;
+if(cr.length)h+=`<li>${cr.length} critical signal(s) require immediate review.</li>`;
+if(S.rels.some(r=>r.safety==='risky'))h+=`<li>Some table joins have low key overlap — cross-table results may be incomplete.</li>`;
+if(S.rels.some(r=>r.safety==='ambiguous'))h+=`<li>Ambiguous joins detected — confirm join logic with domain experts.</li>`;
+h+=`<li>All results should be validated against source systems before decision-making.</li>`;
+if(tc>1&&!S.rels.length)h+=`<li>No relationships detected between tables — cross-table analysis was not possible.</li>`;
+h+=`</ul></div></div>`;
+
+h+=`<div class="ms3"><h3>📊 KPI Appendix</h3><div style="overflow-x:auto"><table class="kt"><thead><tr><th>KPI</th><th>Source</th><th>Value</th><th>Trend</th></tr></thead><tbody>`;
+h+=S.heroes.map(m=>`<tr><td><strong>${m.label}</strong></td><td class="m" style="font-size:.68rem;color:var(--t3)">${m.table}.${m.col}</td><td class="v">${fmt(m.value,m.fmt)}</td><td style="color:${m.delta>=0?'var(--gn)':'var(--rd)'};font-weight:600">${m.delta>=0?'↑':'↓'} ${Math.abs(m.delta*100).toFixed(1)}%</td></tr>`).join('');
+h+=`</tbody></table></div></div></div>`;el.innerHTML=h}
+
+function gAI(){const a=[],i=S.intent;
+if(i==='executive'){a.push('Align leadership on the hero KPIs identified.');if(S.rels.length)a.push('Use cross-table correlations to validate business assumptions.');if(S.insights.some(x=>x.type==='critical'))a.push('Escalate critical signals to domain experts before next reporting cycle.')}
+else if(i==='growth'){a.push('Run segmentation analysis on growth vectors to isolate the primary driver.');a.push('Compare growing vs declining metrics to understand trade-offs.');a.push('Consider allocating resources toward the strongest growth signal.')}
+else if(i==='anomaly'){a.push('Validate each outlier against source data before escalating.');a.push('Document whether anomalies represent genuine business events or data issues.');a.push('Set up monitoring rules for the detected anomaly patterns.')}
+else if(i==='diagnostic'){a.push('Prioritize root-cause analysis on the top 3 warning signals.');a.push('Benchmark against prior periods to assess severity.');a.push('Create an action plan for each declining metric.')}
+else{a.push('Fix null-rate issues at the data source before any downstream modeling.');a.push('Validate detected relationships against the canonical data model.');a.push('Document data quality standards for each table.')}
+return a}
+
+// ═══ EXPORTS ═══
+function buildMemo(){const iL={executive:'Executive Brief',diagnostic:'Performance Diagnostic',growth:'Growth & Opportunity Scan',anomaly:'Anomaly Watch',quality:'Data Quality Review'}[S.intent];
+const d=new Date().toISOString().slice(0,10);const ins=S.insights;
+let md=`# PRISM — ${iL}\n\nGenerated: ${d}\nMode: ${S.mode}\n\n`;
+md+=`## Executive Summary\n${headline()}\n\nScope: ${Object.keys(S.tables).length} tables · ${Object.values(S.tables).reduce((s,t)=>s+t.rows.length,0).toLocaleString()} rows · ${S.rels.length} relationships\n\n`;
+md+=`## Top Findings\n${ins.slice(0,8).map(i=>`- **[${i.type.toUpperCase()}]** ${i.text}`).join('\n')}\n\n`;
+md+=`## What This Means\n${implication()}\n\n`;
+md+=`## KPIs\n| KPI | Value | Trend |\n|-----|-------|-------|\n`;
+md+=S.heroes.map(m=>`| ${m.label} | ${fmt(m.value,m.fmt)} | ${m.delta>=0?'↑':'↓'} ${Math.abs(m.delta*100).toFixed(1)}% |`).join('\n');
+md+=`\n\n## Recommended Actions\n${gAI().map(a=>`- ${a}`).join('\n')}\n\n`;
+md+=`## Risks & Caveats\n- Results should be validated against source systems.\n`;
+if(S.rels.some(r=>r.safety==='risky'))md+=`- Some joins have low overlap.\n`;
+return md}
+
+function buildTableSummary(){let md='# Data Model Summary\n\n';
+for(const[n,t]of Object.entries(S.tables)){const rl=classT(t);md+=`## ${n} (${rl})\n- ${t.rows.length} rows, ${t.headers.length} columns\n- Grain: ${grain(t)}\n`;
+md+=`- Columns: ${t.headers.map((h,i)=>`${h} (${t.types[i]})`).join(', ')}\n\n`}
+if(S.rels.length){md+=`## Relationships\n`;S.rels.forEach(r=>{md+=`- ${r.from}.${r.keyA} ↔ ${r.to}.${r.keyB} (${(r.overlap*100).toFixed(0)}% overlap, ${r.safety})\n`})}
+return md}
+
+function cpM(){navigator.clipboard.writeText(buildMemo()).then(()=>{const b=event?.target?.closest('.btn');if(b){const o=b.innerHTML;b.textContent='✓';setTimeout(()=>b.innerHTML=o,1e3)}})}
+function dlMemo(){dlFile(buildMemo(),'text/markdown',`prism-${S.intent}-${new Date().toISOString().slice(0,10)}.md`)}
+function dlCSV(){let c='KPI,Source,Value,Trend\n';S.heroes.forEach(m=>{c+=`"${m.label}","${m.table}.${m.col}","${fmt(m.value,m.fmt)}","${(m.delta*100).toFixed(1)}%"\n`});
+dlFile(c,'text/csv',`prism-kpis-${new Date().toISOString().slice(0,10)}.csv`)}
+function dlTables(){dlFile(buildTableSummary(),'text/markdown',`prism-model-${new Date().toISOString().slice(0,10)}.md`)}
+function dlFull(){const pack=buildMemo()+'\n\n---\n\n'+buildTableSummary();dlFile(pack,'text/markdown',`prism-full-pack-${new Date().toISOString().slice(0,10)}.md`)}
+function dlFile(content,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
+
+// ═══ FILE UPLOAD ═══
+const uz=document.getElementById('uz'),fi=document.getElementById('fi');
+document.getElementById('ub').onclick=e=>{e.stopPropagation();fi.click()};
+uz.onclick=()=>fi.click();uz.ondragover=e=>{e.preventDefault();uz.classList.add('dg')};uz.ondragleave=()=>uz.classList.remove('dg');
+uz.ondrop=e=>{e.preventDefault();uz.classList.remove('dg');hF(e.dataTransfer.files)};fi.onchange=()=>hF(fi.files);
+
+async function hF(fs){const pb=document.getElementById('pb'),pf=document.getElementById('pf');pb.style.display='block';pf.style.width='8%';let ld=0;
+for(const f of fs){const nm=f.name.replace(/\.(csv|tsv)$/i,'');try{const tx=await f.text();const{headers:hd,rows:rw,delim}=parseCSV(tx);
+if(!hd.length||!rw.length){console.warn('Empty file:',nm);continue}
+const tp=hd.map((h,i)=>dType(rw.map(r=>r[i])));const sa=hd.map((h,i)=>cStat(rw.map(r=>r[i]),tp[i]));
+S.tables[nm]={headers:hd,rows:rw,types:tp,sa,delim,fn:f.name,dn:nm}}catch(err){console.error('Parse error:',nm,err);continue}
+ld++;pf.style.width=(8+(ld/fs.length)*55)+'%';
+const ch=document.createElement('div');ch.className='fp';ch.innerHTML=`<span>${nm}</span><span class="r">${S.tables[nm]?.rows.length||0}r</span><button class="x" onclick="rmT('${nm}',this.parentElement)">×</button>`;
+document.getElementById('fc').appendChild(ch)}
+pf.style.width='70%';S.rels=dRels(S.tables);pf.style.width='82%';S.corr=bCorr(S.tables);S.heroes=sHeroes(S.tables);S.insights=gIns(S.intent);
+pf.style.width='100%';setTimeout(()=>{pb.style.display='none';pf.style.width='0';document.querySelector('#nav button[data-v="canvas"]').click()},350)}
+
+window.rmT=function(n,ch){delete S.tables[n];ch.remove();S.rels=dRels(S.tables);S.corr=bCorr(S.tables);S.heroes=sHeroes(S.tables);
+if(!Object.keys(S.tables).length)document.querySelector('#nav button[data-v="upload"]').click()};
+</script>
+</body>
+</html>

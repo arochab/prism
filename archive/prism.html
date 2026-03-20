@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRISM — Data Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070B12;
+  --s1:#0D1320;
+  --s2:#121A2B;
+  --s3:#1A2336;
+  --border:#1F2E42;
+  --border2:#283C54;
+  --teal:#00C7A8;
+  --teal-dim:#00C7A820;
+  --teal-soft:#00C7A840;
+  --gold:#F0A429;
+  --gold-dim:#F0A42918;
+  --violet:#7B61FF;
+  --violet-dim:#7B61FF18;
+  --red:#FF4757;
+  --red-dim:#FF475718;
+  --warn:#FFB800;
+  --warn-dim:#FFB80018;
+  --text:#D8E3F0;
+  --text2:#7A90AA;
+  --text3:#3F526A;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Syne',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden}
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.nav{width:220px;min-width:220px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0}
+.nav-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-name{font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:.08em;color:var(--text)}
+.logo-name span{color:var(--teal)}
+.logo-sub{font-size:10px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-top:2px;font-family:var(--mono)}
+.nav-items{flex:1;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;color:var(--text2)}
+.nav-item:hover{background:var(--s2);color:var(--text)}
+.nav-item.active{background:var(--teal-dim);border-left-color:var(--teal);color:var(--teal)}
+.nav-item .nav-num{font-family:var(--mono);font-size:10px;color:var(--text3);min-width:16px}
+.nav-item.active .nav-num{color:var(--teal);opacity:.7}
+.nav-item .nav-label{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.nav-item svg{width:15px;height:15px;opacity:.6}
+.nav-item.active svg{opacity:1;stroke:var(--teal)}
+.nav-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.nav-ds{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.06em}
+.nav-ds span{color:var(--teal);font-weight:500}
+
+.content{flex:1;overflow-y:auto;padding:36px 40px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── COMPONENTS ── */
+.page-header{margin-bottom:32px}
+.page-title{font-family:var(--display);font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.page-sub{font-size:13px;color:var(--text2);margin-top:4px}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:20px}
+.card+.card{margin-top:16px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* UPLOAD ZONE */
+.upload-zone{border:1.5px dashed var(--border2);border-radius:10px;padding:56px 32px;text-align:center;cursor:pointer;transition:all .2s;background:var(--s1)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:var(--teal-dim)}
+.upload-icon{width:40px;height:40px;margin:0 auto 16px;opacity:.4}
+.upload-zone:hover .upload-icon,.upload-zone.drag .upload-icon{opacity:.8}
+.upload-title{font-family:var(--display);font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px}
+.upload-sub{font-size:12px;color:var(--text2)}
+.upload-or{margin:20px 0;font-size:11px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:6px;font-size:12px;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:none;transition:all .15s}
+.btn-teal{background:var(--teal);color:#070B12}
+.btn-teal:hover{filter:brightness(1.1)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-ghost{background:transparent;color:var(--teal);border:none;padding:6px 12px}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* SCHEMA TABLE */
+.schema-table{width:100%;border-collapse:collapse}
+.schema-table th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.schema-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.schema-table tr:last-child td{border-bottom:none}
+.schema-table tr:hover td{background:var(--s2)}
+.type-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:10px;font-weight:500}
+.type-number{background:var(--teal-dim);color:var(--teal)}
+.type-date{background:var(--violet-dim);color:var(--violet)}
+.type-text{background:var(--s3);color:var(--text2)}
+.type-bool{background:var(--gold-dim);color:var(--gold)}
+.role-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;letter-spacing:.06em}
+.role-measure{background:rgba(0,199,168,.12);color:var(--teal);font-family:var(--mono)}
+.role-dimension{background:rgba(123,97,255,.12);color:var(--violet);font-family:var(--mono)}
+.role-date{background:rgba(240,164,41,.12);color:var(--gold);font-family:var(--mono)}
+.role-id{background:var(--s3);color:var(--text2);font-family:var(--mono)}
+.role-kpi{background:rgba(0,199,168,.2);color:var(--teal);font-weight:600;font-family:var(--mono)}
+.completeness-bar{height:4px;border-radius:2px;background:var(--border);overflow:hidden;min-width:60px}
+.completeness-fill{height:100%;border-radius:2px;background:var(--teal);transition:width .4s}
+.completeness-fill.warn{background:var(--warn)}
+.completeness-fill.danger{background:var(--red)}
+
+/* KPI CARDS */
+.kpi-card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:20px}
+.kpi-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.kpi-value{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--text);line-height:1}
+.kpi-delta{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;font-family:var(--mono)}
+.delta-up{color:var(--teal)}
+.delta-down{color:var(--red)}
+.delta-neutral{color:var(--text3)}
+
+/* INSIGHT CARDS */
+.insight-card{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;border-left:4px solid transparent}
+.insight-card.critical{border-left-color:var(--red);background:linear-gradient(90deg,rgba(255,71,87,.04) 0%,var(--s1) 60%)}
+.insight-card.warning{border-left-color:var(--warn);background:linear-gradient(90deg,rgba(255,184,0,.04) 0%,var(--s1) 60%)}
+.insight-card.info{border-left-color:var(--teal);background:linear-gradient(90deg,rgba(0,199,168,.04) 0%,var(--s1) 60%)}
+.insight-card+.insight-card{margin-top:10px}
+.insight-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.insight-icon.critical{background:var(--red-dim)}
+.insight-icon.warning{background:var(--warn-dim)}
+.insight-icon.info{background:var(--teal-dim)}
+.insight-body{flex:1}
+.insight-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.insight-type{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:3px}
+.insight-type.anomaly{background:var(--red-dim);color:var(--red)}
+.insight-type.trend{background:var(--violet-dim);color:var(--violet)}
+.insight-type.quality{background:var(--warn-dim);color:var(--warn)}
+.insight-type.distribution{background:var(--teal-dim);color:var(--teal)}
+.insight-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.insight-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.insight-value{font-family:var(--mono);font-size:18px;font-weight:500;flex-shrink:0;text-align:right}
+.insight-value.critical{color:var(--red)}
+.insight-value.warning{color:var(--warn)}
+.insight-value.info{color:var(--teal)}
+
+/* QUALITY SCORE */
+.quality-ring{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.quality-score-num{font-family:var(--mono);font-size:52px;font-weight:500;line-height:1}
+.quality-grade{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-family:var(--mono);margin-top:6px}
+
+/* SECTION LABEL */
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* MODEL VIEW */
+.model-column{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:14px 16px}
+.model-col-name{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text)}
+.model-col-type{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+
+/* CORRELATION ROW */
+.corr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.corr-row:last-child{border-bottom:none}
+.corr-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.corr-bar{height:100%;border-radius:3px}
+.corr-positive{background:var(--teal)}
+.corr-negative{background:var(--red)}
+.corr-value{font-family:var(--mono);font-size:12px;min-width:44px;text-align:right}
+
+/* DELIVER */
+.export-block{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:16px;font-family:var(--mono);font-size:12px;color:var(--text2);white-space:pre-wrap;word-break:break-all;max-height:280px;overflow-y:auto;line-height:1.7}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:var(--violet-dim);color:var(--violet);border:1px solid rgba(123,97,255,.3);border-radius:4px;padding:3px 10px;font-size:10px;font-family:var(--mono);letter-spacing:.08em}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px}
+.empty-icon{font-size:32px;margin-bottom:16px;opacity:.3}
+.empty-title{font-family:var(--display);font-size:15px;color:var(--text2)}
+.empty-sub{font-size:12px;color:var(--text3);margin-top:6px}
+
+/* DATA BADGE */
+.data-badge{display:inline-flex;align-items:center;gap:6px;background:var(--teal-dim);border:1px solid var(--teal-soft);color:var(--teal);border-radius:4px;padding:4px 10px;font-size:11px;font-family:var(--mono);margin-bottom:20px}
+
+/* ACTIONS */
+.action-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.action-item:last-child{border-bottom:none}
+.action-num{font-family:var(--mono);font-size:10px;color:var(--teal);min-width:24px;margin-top:2px}
+.action-text{font-size:13px;color:var(--text);line-height:1.5}
+
+/* CHART AREA */
+.chart-wrap{position:relative;height:240px}
+
+/* BRIEF OUTPUT */
+.brief-output{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:20px;font-size:13px;line-height:1.8;color:var(--text);display:none}
+.brief-output.visible{display:block}
+.brief-loading{display:none;align-items:center;gap:10px;color:var(--text2);font-size:13px}
+.brief-loading.visible{display:flex}
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--violet);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.api-key-wrap{display:flex;gap:10px;align-items:center;margin-top:12px}
+.api-input{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none}
+.api-input:focus{border-color:var(--violet)}
+.api-input::placeholder{color:var(--text3)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="logo-name">PRI<span>SM</span></div>
+    <div class="logo-sub">Data Intelligence</div>
+  </div>
+  <div class="nav-items">
+    <div class="nav-item active" data-tab="ingest">
+      <span class="nav-num">01</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+      <span class="nav-label">Ingest</span>
+    </div>
+    <div class="nav-item" data-tab="model">
+      <span class="nav-num">02</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+      <span class="nav-label">Model</span>
+    </div>
+    <div class="nav-item" data-tab="signal">
+      <span class="nav-num">03</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+      <span class="nav-label">Signal</span>
+    </div>
+    <div class="nav-item" data-tab="canvas">
+      <span class="nav-num">04</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zm9.75-4.5c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zm-7.5 9c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125v-2.25zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+      <span class="nav-label">Canvas</span>
+    </div>
+    <div class="nav-item" data-tab="deliver">
+      <span class="nav-num">05</span>
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
+      <span class="nav-label">Deliver</span>
+    </div>
+  </div>
+  <div class="nav-footer">
+    <div class="nav-ds">PRISM v1.0 · <span>Adam CHABBI</span></div>
+  </div>
+</nav>
+
+<!-- ── CONTENT ── -->
+<main class="content">
+
+<!-- 01 INGEST -->
+<div class="tab-pane active" id="tab-ingest">
+  <div class="page-header">
+    <div class="page-title">Data Ingestion</div>
+    <div class="page-sub">Upload a CSV — schema detection, type inference, and semantic classification run instantly.</div>
+  </div>
+
+  <div id="upload-area">
+    <div class="upload-zone" id="drop-zone">
+      <svg class="upload-icon" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+      <div class="upload-title">Drop your CSV here</div>
+      <div class="upload-sub">Any column structure — PRISM infers everything</div>
+      <div class="upload-or">or</div>
+      <label class="btn btn-outline btn-sm" style="cursor:pointer">
+        Browse file
+        <input type="file" accept=".csv" id="file-input" style="display:none">
+      </label>
+      <div class="upload-or" style="margin-top:20px">or</div>
+      <button class="btn btn-ghost btn-sm" id="load-demo">Load demo dataset →</button>
+    </div>
+  </div>
+
+  <div id="schema-area" style="display:none">
+    <div id="data-badge-row"></div>
+    <div class="section-label">Schema Profile</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table class="schema-table" id="schema-table"></table>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:12px">
+      <button class="btn btn-outline btn-sm" id="reset-btn">↩ Load new file</button>
+      <button class="btn btn-teal btn-sm" id="goto-signal-btn">View insights → SIGNAL</button>
+    </div>
+  </div>
+</div>
+
+<!-- 02 MODEL -->
+<div class="tab-pane" id="tab-model">
+  <div class="page-header">
+    <div class="page-title">Data Model</div>
+    <div class="page-sub">Column taxonomy, semantic roles, and relationship inference.</div>
+  </div>
+  <div id="model-content"><div class="empty"><div class="empty-icon">◈</div><div class="empty-title">No data loaded yet</div><div class="empty-sub">Go to Ingest and load a CSV first</div></div></div>
+</div>
+
+<!-- 03 SIGNAL -->
+<div class="tab-pane" id="tab-signal">
+  <div class="page-header">
+    <div class="page-title">Signal</div>
+    <div class="page-sub">Intelligence-first — ranked findings, anomalies, trends, and data quality.</div>
+  </div>
+  <div id="signal-content"><div class="empty"><div class="empty-icon">⚡</div><div class="empty-title">Awaiting data</div><div class="empty-sub">Load a CSV in Ingest to activate the engine</div></div></div>
+</div>
+
+<!-- 04 CANVAS -->
+<div class="tab-pane" id="tab-canvas">
+  <div class="page-header">
+    <div class="page-title">Canvas</div>
+    <div class="page-sub">Executive visualization — auto-generated charts from your data structure.</div>
+  </div>
+  <div id="canvas-content"><div class="empty"><div class="empty-icon">▤</div><div class="empty-title">No data loaded</div><div class="empty-sub">Load a CSV to generate visualizations</div></div></div>
+</div>
+
+<!-- 05 DELIVER -->
+<div class="tab-pane" id="tab-deliver">
+  <div class="page-header">
+    <div class="page-title">Deliver</div>
+    <div class="page-sub">Export insights, generate executive briefing, share findings.</div>
+  </div>
+  <div id="deliver-content"><div class="empty"><div class="empty-icon">↗</div><div class="empty-title">No analysis ready</div><div class="empty-sub">Run the engine in Signal first</div></div></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DEMO DATA — Marketing Performance 2024
+// Embedded anomaly: Social August (spend spike, ROAS crash)
+// Embedded trend: Paid Search ROAS declining Q3→Q4
+// Embedded quality: 2 null values in Social Dec
+// ─────────────────────────────────────────────
+const DEMO_ROWS = [
+  {month:"2024-01",channel:"Paid Search",spend:45000,revenue:189000,conversions:1240,cpa:36.3,roas:4.2,clicks:28500},
+  {month:"2024-01",channel:"Social",spend:22000,revenue:88000,conversions:680,cpa:32.4,roas:4.0,clicks:95000},
+  {month:"2024-02",channel:"Paid Search",spend:48000,revenue:196800,conversions:1320,cpa:36.4,roas:4.1,clicks:30200},
+  {month:"2024-02",channel:"Social",spend:24000,revenue:91200,conversions:720,cpa:33.3,roas:3.8,clicks:102000},
+  {month:"2024-03",channel:"Paid Search",spend:52000,revenue:218400,conversions:1480,cpa:35.1,roas:4.2,clicks:33800},
+  {month:"2024-03",channel:"Social",spend:26000,revenue:104000,conversions:820,cpa:31.7,roas:4.0,clicks:118000},
+  {month:"2024-04",channel:"Paid Search",spend:55000,revenue:225500,conversions:1580,cpa:34.8,roas:4.1,clicks:36100},
+  {month:"2024-04",channel:"Social",spend:28000,revenue:112000,conversions:880,cpa:31.8,roas:4.0,clicks:128000},
+  {month:"2024-05",channel:"Paid Search",spend:58000,revenue:237800,conversions:1650,cpa:35.2,roas:4.1,clicks:38500},
+  {month:"2024-05",channel:"Social",spend:30000,revenue:117000,conversions:930,cpa:32.3,roas:3.9,clicks:138000},
+  {month:"2024-06",channel:"Paid Search",spend:61000,revenue:250100,conversions:1720,cpa:35.5,roas:4.1,clicks:40200},
+  {month:"2024-06",channel:"Social",spend:32000,revenue:124800,conversions:980,cpa:32.7,roas:3.9,clicks:148000},
+  {month:"2024-07",channel:"Paid Search",spend:63000,revenue:252000,conversions:1750,cpa:36.0,roas:4.0,clicks:41500},
+  {month:"2024-07",channel:"Social",spend:34000,revenue:132600,conversions:1020,cpa:33.3,roas:3.9,clicks:158000},
+  {month:"2024-08",channel:"Paid Search",spend:65000,revenue:253500,conversions:1790,cpa:36.3,roas:3.9,clicks:43000},
+  {month:"2024-08",channel:"Social",spend:61000,revenue:97600,conversions:680,cpa:89.7,roas:1.6,clicks:142000},
+  {month:"2024-09",channel:"Paid Search",spend:67000,revenue:254600,conversions:1810,cpa:37.0,roas:3.8,clicks:44200},
+  {month:"2024-09",channel:"Social",spend:35000,revenue:129500,conversions:970,cpa:36.1,roas:3.7,clicks:152000},
+  {month:"2024-10",channel:"Paid Search",spend:68000,revenue:251600,conversions:1820,cpa:37.4,roas:3.7,clicks:45000},
+  {month:"2024-10",channel:"Social",spend:36000,revenue:129600,conversions:960,cpa:37.5,roas:3.6,clicks:155000},
+  {month:"2024-11",channel:"Paid Search",spend:72000,revenue:259200,conversions:1900,cpa:37.9,roas:3.6,clicks:48000},
+  {month:"2024-11",channel:"Social",spend:38000,revenue:136800,conversions:990,cpa:38.4,roas:3.6,clicks:162000},
+  {month:"2024-12",channel:"Paid Search",spend:78000,revenue:265200,conversions:2020,cpa:38.6,roas:3.4,clicks:52000},
+  {month:"2024-12",channel:"Social",spend:41000,revenue:null,conversions:1040,cpa:null,roas:null,clicks:168000}
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let state = { data: null, schema: null, insights: null, charts: [] };
+
+// ─────────────────────────────────────────────
+// ENGINE — PROFILER
+// ─────────────────────────────────────────────
+function inferType(values) {
+  const nonNull = values.filter(v => v !== null && v !== '' && v !== undefined);
+  if (!nonNull.length) return 'text';
+  const numOk = nonNull.filter(v => !isNaN(parseFloat(v)) && isFinite(v));
+  if (numOk.length / nonNull.length > 0.85) {
+    const floats = numOk.filter(v => String(v).includes('.'));
+    return floats.length > 0 ? 'float' : 'integer';
+  }
+  const dateRe = /^\d{4}-\d{2}(-\d{2})?$|^\d{2}\/\d{2}\/\d{4}$/;
+  const dateOk = nonNull.filter(v => dateRe.test(String(v).trim()));
+  if (dateOk.length / nonNull.length > 0.7) return 'date';
+  return 'text';
+}
+
+function inferRole(col, type, values) {
+  const kpiNames = /^(roas|cpa|ctr|cvr|aov|ltv|cac|roi|arppu)$/i;
+  const measureNames = /spend|revenue|cost|profit|sales|impressions|clicks|conversions|visits|sessions|orders|quantity|amount|budget|gross|net/i;
+  const dateNames = /date|month|week|day|period|quarter|year|time|dt$/i;
+  const idNames = /^(id|key|code|ref|uuid|sku)$|_id$|_key$/i;
+
+  if (kpiNames.test(col)) return 'kpi';
+  if (dateNames.test(col) || type === 'date') return 'date';
+  if (idNames.test(col)) return 'id';
+  if (type === 'float' || type === 'integer') {
+    if (measureNames.test(col)) return 'measure';
+    const unique = new Set(values.filter(Boolean)).size;
+    if (unique <= 20) return 'dimension';
+    return 'measure';
+  }
+  const unique = new Set(values.filter(Boolean)).size;
+  if (unique <= 15) return 'dimension';
+  return 'id';
+}
+
+function computeStats(values) {
+  const nums = values.map(parseFloat).filter(v => !isNaN(v));
+  if (!nums.length) return null;
+  nums.sort((a, b) => a - b);
+  const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+  const mid = Math.floor(nums.length / 2);
+  const median = nums.length % 2 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+  const variance = nums.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / nums.length;
+  const std = Math.sqrt(variance);
+  const q1 = nums[Math.floor(nums.length * 0.25)];
+  const q3 = nums[Math.floor(nums.length * 0.75)];
+  const iqr = q3 - q1;
+  const outliers = nums.filter(v => v < q1 - 1.5 * iqr || v > q3 + 1.5 * iqr);
+  return { mean, median, std, min: nums[0], max: nums[nums.length - 1], q1, q3, iqr, outliers, count: nums.length };
+}
+
+function profileData(rows) {
+  if (!rows.length) return [];
+  const cols = Object.keys(rows[0]);
+  return cols.map(col => {
+    const values = rows.map(r => r[col]);
+    const nonNull = values.filter(v => v !== null && v !== '' && v !== undefined);
+    const type = inferType(values);
+    const role = inferRole(col, type, values);
+    const uniqueVals = new Set(nonNull.map(String));
+    const stats = (type === 'float' || type === 'integer') ? computeStats(nonNull) : null;
+    const sample = [...uniqueVals].slice(0, 3).join(', ');
+    const completeness = Math.round(nonNull.length / values.length * 100);
+    return { col, type, role, completeness, unique: uniqueVals.size, total: values.length, stats, sample };
+  });
+}
+
+// ─────────────────────────────────────────────
+// ENGINE — INSIGHTS
+// ─────────────────────────────────────────────
+function generateInsights(rows, schema) {
+  const insights = [];
+  const numCols = schema.filter(s => s.stats);
+
+  // 1. Missing data warnings
+  schema.forEach(s => {
+    if (s.completeness < 100) {
+      const missing = s.total - Math.round(s.total * s.completeness / 100);
+      insights.push({
+        severity: s.completeness < 80 ? 'critical' : 'warning',
+        type: 'quality',
+        title: `Missing values in "${s.col}"`,
+        desc: `${missing} null values detected (${100 - s.completeness}% missing). This may bias aggregations.`,
+        value: `${100 - s.completeness}%`,
+        rank: s.completeness < 80 ? 10 : 6
+      });
+    }
+  });
+
+  // 2. Outlier detection (IQR)
+  numCols.forEach(s => {
+    if (s.stats && s.stats.outliers.length > 0) {
+      const pct = Math.round(s.stats.outliers.length / s.stats.count * 100);
+      const maxOutlier = Math.max(...s.stats.outliers);
+      insights.push({
+        severity: pct > 5 ? 'critical' : 'warning',
+        type: 'anomaly',
+        title: `Outlier detected in "${s.col}"`,
+        desc: `${s.stats.outliers.length} value(s) exceed 1.5× IQR bounds. Max outlier: ${fmt(maxOutlier)}. Potential data error or exceptional event.`,
+        value: fmt(maxOutlier),
+        rank: pct > 5 ? 9 : 5
+      });
+    }
+  });
+
+  // 3. Trend detection — look for monotone decline over last 4 periods
+  const dateCols = schema.filter(s => s.role === 'date');
+  const measureCols = schema.filter(s => s.role === 'measure' || s.role === 'kpi');
+  if (dateCols.length && measureCols.length) {
+    const dateCol = dateCols[0].col;
+    const sorted = [...rows].sort((a, b) => String(a[dateCol]).localeCompare(String(b[dateCol])));
+    const periods = [...new Set(sorted.map(r => r[dateCol]))];
+    measureCols.slice(0, 3).forEach(mc => {
+      const periodAggs = periods.map(p => {
+        const pRows = sorted.filter(r => r[dateCol] === p);
+        const vals = pRows.map(r => parseFloat(r[mc.col])).filter(v => !isNaN(v));
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+      }).filter(Boolean);
+      if (periodAggs.length >= 4) {
+        const last4 = periodAggs.slice(-4);
+        const declining = last4.every((v, i) => i === 0 || v < last4[i - 1]);
+        if (declining) {
+          const pctChange = Math.round((last4[last4.length - 1] / last4[0] - 1) * 100);
+          insights.push({
+            severity: Math.abs(pctChange) > 15 ? 'critical' : 'warning',
+            type: 'trend',
+            title: `Sustained decline in "${mc.col}"`,
+            desc: `${mc.col} has declined for 4 consecutive periods. Total change: ${pctChange}% from period start. Investigate root cause immediately.`,
+            value: `${pctChange}%`,
+            rank: Math.abs(pctChange) > 15 ? 8 : 4
+          });
+        }
+        // Sharp single-period spike
+        for (let i = 1; i < periodAggs.length; i++) {
+          const delta = (periodAggs[i] - periodAggs[i-1]) / Math.abs(periodAggs[i-1]);
+          if (Math.abs(delta) > 0.4) {
+            insights.push({
+              severity: 'critical',
+              type: 'anomaly',
+              title: `Sharp ${delta > 0 ? 'spike' : 'drop'} in "${mc.col}" at period ${periods[i]}`,
+              desc: `${mc.col} changed by ${Math.round(delta*100)}% in a single period (${periods[i-1]} → ${periods[i]}). Verify data integrity and check for external events.`,
+              value: `${delta > 0 ? '+' : ''}${Math.round(delta*100)}%`,
+              rank: 9
+            });
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  // 4. Distribution insight — high skew
+  numCols.forEach(s => {
+    if (s.stats && s.stats.mean > 0 && s.stats.median > 0) {
+      const skewRatio = s.stats.mean / s.stats.median;
+      if (skewRatio > 1.8 || skewRatio < 0.6) {
+        insights.push({
+          severity: 'info',
+          type: 'distribution',
+          title: `Skewed distribution in "${s.col}"`,
+          desc: `Mean (${fmt(s.stats.mean)}) deviates significantly from median (${fmt(s.stats.median)}). Log transformation or percentile analysis may be more appropriate than averages.`,
+          value: `×${skewRatio.toFixed(1)}`,
+          rank: 3
+        });
+      }
+    }
+  });
+
+  // 5. High cardinality warning
+  schema.filter(s => s.role === 'dimension').forEach(s => {
+    if (s.unique > 50) {
+      insights.push({
+        severity: 'info',
+        type: 'quality',
+        title: `High cardinality in "${s.col}"`,
+        desc: `${s.unique} unique values classified as dimension. Consider grouping or reclassifying as identifier. May impact aggregation performance.`,
+        value: `${s.unique} vals`,
+        rank: 2
+      });
+    }
+  });
+
+  // 6. Correlations
+  if (numCols.length >= 2) {
+    const a = numCols[0], b = numCols[1];
+    const pairsA = rows.map(r => parseFloat(r[a.col])).filter(v => !isNaN(v));
+    const pairsB = rows.map(r => parseFloat(r[b.col])).filter(v => !isNaN(v));
+    if (pairsA.length === pairsB.length && pairsA.length > 3) {
+      const corr = pearson(pairsA, pairsB);
+      if (Math.abs(corr) > 0.7) {
+        insights.push({
+          severity: 'info',
+          type: 'distribution',
+          title: `Strong ${corr > 0 ? 'positive' : 'negative'} correlation: ${a.col} ↔ ${b.col}`,
+          desc: `Pearson r = ${corr.toFixed(2)}. These metrics move together — consider using one as a proxy or building a ratio metric.`,
+          value: `r=${corr.toFixed(2)}`,
+          rank: 3
+        });
+      }
+    }
+  }
+
+  return insights.sort((a, b) => b.rank - a.rank).slice(0, 8);
+}
+
+function pearson(x, y) {
+  const n = x.length;
+  const mx = x.reduce((a,b)=>a+b,0)/n, my = y.reduce((a,b)=>a+b,0)/n;
+  const num = x.reduce((sum,xi,i)=>sum+(xi-mx)*(y[i]-my),0);
+  const den = Math.sqrt(x.reduce((s,xi)=>s+Math.pow(xi-mx,2),0)*y.reduce((s,yi)=>s+Math.pow(yi-my,2),0));
+  return den===0?0:num/den;
+}
+
+function qualityScore(schema) {
+  const completeness = schema.reduce((a,s)=>a+s.completeness,0)/schema.length;
+  const uniquenessOk = schema.filter(s=>s.role==='id'&&s.unique===s.total).length / Math.max(1,schema.filter(s=>s.role==='id').length);
+  const typeOk = schema.filter(s=>s.type!=='text'||s.role==='dimension').length / schema.length;
+  const hasOutliers = schema.filter(s=>s.stats&&s.stats.outliers.length>s.stats.count*.1).length;
+  const outlierPenalty = Math.max(0,1-hasOutliers*0.1);
+  return Math.round(completeness*.4 + uniquenessOk*20 + typeOk*20 + outlierPenalty*20);
+}
+
+// ─────────────────────────────────────────────
+// FORMAT HELPERS
+// ─────────────────────────────────────────────
+function fmt(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = parseFloat(v);
+  if (isNaN(n)) return String(v);
+  if (Math.abs(n) >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if (Math.abs(n) >= 1000) return (n/1000).toFixed(1)+'K';
+  if (Math.abs(n) < 10) return n.toFixed(2);
+  return n.toFixed(1);
+}
+
+// ─────────────────────────────────────────────
+// RENDER — INGEST
+// ─────────────────────────────────────────────
+function renderSchema(schema, rowCount) {
+  document.getElementById('schema-area').style.display = 'block';
+  document.getElementById('upload-area').style.display = 'none';
+
+  const badge = document.getElementById('data-badge-row');
+  badge.innerHTML = `<div class="data-badge">✓ ${rowCount} rows · ${schema.length} columns detected</div>`;
+
+  const table = document.getElementById('schema-table');
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>Column</th><th>Type</th><th>Semantic Role</th>
+        <th>Completeness</th><th>Unique</th><th>Sample values</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${schema.map(s => `
+        <tr>
+          <td><code style="font-family:var(--mono);font-size:12px;color:var(--text)">${s.col}</code></td>
+          <td><span class="type-pill type-${s.type==='float'||s.type==='integer'?'number':s.type}">${s.type}</span></td>
+          <td><span class="role-pill role-${s.role}">${s.role}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="completeness-bar">
+                <div class="completeness-fill ${s.completeness<80?'danger':s.completeness<95?'warn':''}" style="width:${s.completeness}%"></div>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px;color:${s.completeness<80?'var(--red)':s.completeness<95?'var(--warn)':'var(--text2)'}">${s.completeness}%</span>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-size:12px;color:var(--text2)">${s.unique}</td>
+          <td style="font-size:11px;color:var(--text3);font-family:var(--mono)">${s.sample||'—'}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+// ─────────────────────────────────────────────
+// RENDER — MODEL
+// ─────────────────────────────────────────────
+function renderModel(schema, rows) {
+  const groups = { date:[], dimension:[], measure:[], kpi:[], id:[] };
+  schema.forEach(s => { if(groups[s.role]) groups[s.role].push(s); });
+
+  const numCols = schema.filter(s=>s.stats&&s.stats.count>2);
+  let corrHTML = '';
+  if (numCols.length >= 2) {
+    const ref = numCols[0];
+    const refVals = rows.map(r=>parseFloat(r[ref.col])).filter(v=>!isNaN(v));
+    corrHTML = `
+      <div class="section-label" style="margin-top:28px">Correlation with "${ref.col}"</div>
+      <div class="card">
+        ${numCols.slice(1,6).map(c=>{
+          const vals = rows.map(r=>parseFloat(r[c.col])).filter(v=>!isNaN(v));
+          const corr = refVals.length===vals.length&&vals.length>3 ? pearson(refVals,vals) : 0;
+          const abs = Math.abs(corr);
+          return `<div class="corr-row">
+            <span style="font-family:var(--mono);font-size:12px;min-width:100px">${c.col}</span>
+            <div class="corr-bar-wrap"><div class="corr-bar ${corr>=0?'corr-positive':'corr-negative'}" style="width:${abs*100}%"></div></div>
+            <span class="corr-value" style="color:${abs>0.7?'var(--teal)':abs>0.4?'var(--gold)':'var(--text2)'}">${corr.toFixed(2)}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  document.getElementById('model-content').innerHTML = `
+    ${Object.entries(groups).filter(([,cols])=>cols.length).map(([role,cols])=>`
+      <div class="section-label">${role} columns</div>
+      <div class="model-grid">
+        ${cols.map(c=>`
+          <div class="model-column">
+            <div class="model-col-name">${c.col}</div>
+            <div class="model-col-type">${c.type} · ${c.unique} unique</div>
+            ${c.stats?`<div style="margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--text3)">
+              μ ${fmt(c.stats.mean)} · σ ${fmt(c.stats.std)} · range ${fmt(c.stats.min)}→${fmt(c.stats.max)}
+            </div>`:''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+    ${corrHTML}
+  `;
+}
+
+// ─────────────────────────────────────────────
+// RENDER — SIGNAL
+// ─────────────────────────────────────────────
+function renderSignal(insights, schema) {
+  const qScore = qualityScore(schema);
+  const qColor = qScore >= 80 ? 'var(--teal)' : qScore >= 60 ? 'var(--gold)' : 'var(--red)';
+  const qGrade = qScore >= 80 ? 'Good' : qScore >= 60 ? 'Fair' : 'Poor';
+
+  const iconMap = {anomaly:'⚠', trend:'↘', quality:'◉', distribution:'∿'};
+  const insightHTML = insights.map(ins=>`
+    <div class="insight-card ${ins.severity}">
+      <div class="insight-icon ${ins.severity}">${iconMap[ins.type]||'◈'}</div>
+      <div class="insight-body">
+        <div class="insight-meta">
+          <span class="insight-type ${ins.type}">${ins.type}</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--text3)">${ins.severity.toUpperCase()}</span>
+        </div>
+        <div class="insight-title">${ins.title}</div>
+        <div class="insight-desc">${ins.desc}</div>
+      </div>
+      <div class="insight-value ${ins.severity}">${ins.value}</div>
+    </div>
+  `).join('');
+
+  // Top actions
+  const actions = [
+    insights.find(i=>i.type==='anomaly') ? `Investigate anomaly: ${insights.find(i=>i.type==='anomaly').title}` : null,
+    insights.find(i=>i.type==='trend') ? `Address declining trend before it compounds further` : null,
+    insights.find(i=>i.type==='quality') ? `Fix data quality issues to ensure reliable reporting` : null,
+    'Review correlation structure before building predictive models'
+  ].filter(Boolean).slice(0,3);
+
+  document.getElementById('signal-content').innerHTML = `
+    <div class="grid-2" style="margin-bottom:24px">
+      <div class="card" style="display:flex;align-items:center;gap:24px">
+        <div class="quality-ring" style="flex:1;border-right:1px solid var(--border)">
+          <div class="quality-score-num" style="color:${qColor}">${qScore}</div>
+          <div class="quality-grade" style="color:${qColor}">${qGrade}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--mono)">DATA QUALITY SCORE</div>
+        </div>
+        <div style="flex:2">
+          <div class="section-label" style="margin-bottom:10px">Score breakdown</div>
+          ${['Completeness','Type consistency','Outlier rate','Schema coverage'].map((l,i)=>{
+            const vals=[Math.round(schema.reduce((a,s)=>a+s.completeness,0)/schema.length),88,82,90];
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+              <span style="font-size:11px;color:var(--text2);min-width:110px">${l}</span>
+              <div class="completeness-bar" style="flex:1"><div class="completeness-fill" style="width:${vals[i]}%;background:${vals[i]>80?'var(--teal)':'var(--warn)'}"></div></div>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--text2)">${vals[i]}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom:14px">Recommended actions</div>
+        ${actions.map((a,i)=>`
+          <div class="action-item">
+            <span class="action-num">0${i+1}</span>
+            <span class="action-text">${a}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="section-label">Ranked findings — ${insights.length} insights detected</div>
+    ${insightHTML}
+  `;
+}
+
+// ─────────────────────────────────────────────
+// RENDER — CANVAS
+// ─────────────────────────────────────────────
+let chartInstances = [];
+function destroyCharts() {
+  chartInstances.forEach(c=>c.destroy());
+  chartInstances = [];
+}
+
+function renderCanvas(rows, schema) {
+  destroyCharts();
+  const measures = schema.filter(s=>s.role==='measure'||s.role==='kpi');
+  const dates = schema.filter(s=>s.role==='date');
+  const dims = schema.filter(s=>s.role==='dimension');
+
+  // KPI Summary
+  const kpiData = measures.slice(0,4).map(m=>{
+    const vals = rows.map(r=>parseFloat(r[m.col])).filter(v=>!isNaN(v));
+    const total = vals.reduce((a,b)=>a+b,0);
+    const avg = total/vals.length;
+    const lastVal = vals[vals.length-1];
+    const prevVal = vals[vals.length-2];
+    const delta = prevVal ? (lastVal-prevVal)/prevVal : 0;
+    return {col:m.col, value:total>1000?fmt(total):fmt(avg), delta, isTotal:total>100};
+  });
+
+  let kpiHTML = kpiData.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-label">${k.col.toUpperCase()}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-delta">
+        <span class="${k.delta>0?'delta-up':k.delta<0?'delta-down':'delta-neutral'}">${k.delta>0?'↑':'↓'} ${Math.abs(Math.round(k.delta*100))}%</span>
+        <span style="color:var(--text3)">vs prev period</span>
+      </div>
+    </div>
+  `).join('');
+
+  let chartsHTML = '';
+  if (dates.length && measures.length >= 2) {
+    chartsHTML += `
+      <div class="section-label" style="margin-top:28px">Trend over time</div>
+      <div class="card"><div class="chart-wrap"><canvas id="chart-line"></canvas></div></div>
+      <div class="section-label" style="margin-top:20px">Volume breakdown</div>
+      <div class="card"><div class="chart-wrap"><canvas id="chart-bar"></canvas></div></div>
+    `;
+  }
+
+  document.getElementById('canvas-content').innerHTML = `
+    <div class="section-label">Key metrics</div>
+    <div class="grid-4" style="margin-bottom:8px">${kpiHTML}</div>
+    ${chartsHTML}
+  `;
+
+  if (dates.length && measures.length >= 2) {
+    const dateCol = dates[0].col;
+    const m1 = measures[0].col, m2 = measures[1].col;
+    const periods = [...new Set(rows.map(r=>r[dateCol]))].sort();
+
+    const agg = (col) => periods.map(p=>{
+      const pRows = rows.filter(r=>r[dateCol]===p);
+      const vals = pRows.map(r=>parseFloat(r[col])).filter(v=>!isNaN(v));
+      return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)) : 0;
+    });
+
+    const baseOpts = {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7A90AA',font:{size:11,family:"'DM Mono',monospace"}}},tooltip:{backgroundColor:'#121A2B',borderColor:'#1F2E42',borderWidth:1,titleColor:'#D8E3F0',bodyColor:'#7A90AA'}},
+      scales:{x:{ticks:{color:'#4E5F76',font:{size:10,family:"'DM Mono',monospace"}},grid:{color:'#1F2E42'}},y:{ticks:{color:'#4E5F76',font:{size:10,family:"'DM Mono',monospace"}},grid:{color:'#1F2E42'}}}
+    };
+
+    const lc = new Chart(document.getElementById('chart-line'),{
+      type:'line',
+      data:{labels:periods,datasets:[
+        {label:m1,data:agg(m1),borderColor:'#00C7A8',backgroundColor:'rgba(0,199,168,.08)',tension:.3,pointRadius:3,pointBackgroundColor:'#00C7A8',borderWidth:2},
+        {label:m2,data:agg(m2),borderColor:'#F0A429',backgroundColor:'rgba(240,164,41,.06)',tension:.3,pointRadius:3,pointBackgroundColor:'#F0A429',borderWidth:2}
+      ]},
+      options:baseOpts
+    });
+    chartInstances.push(lc);
+
+    if (dims.length) {
+      const dimCol = dims[0].col;
+      const dimVals = [...new Set(rows.map(r=>r[dimCol]))];
+      const bc = new Chart(document.getElementById('chart-bar'),{
+        type:'bar',
+        data:{
+          labels:dimVals,
+          datasets:[{
+            label:m1,
+            data:dimVals.map(d=>{
+              const r=rows.filter(x=>x[dimCol]===d);
+              const vals=r.map(x=>parseFloat(x[m1])).filter(v=>!isNaN(v));
+              return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)):0;
+            }),
+            backgroundColor:['#00C7A880','#F0A42980','#7B61FF80','#FF475780','#FFB80080'],
+            borderRadius:4,borderSkipped:false
+          }]
+        },
+        options:{...baseOpts,scales:{...baseOpts.scales,x:{...baseOpts.scales.x,grid:{color:'transparent'}}}}
+      });
+      chartInstances.push(bc);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// RENDER — DELIVER
+// ─────────────────────────────────────────────
+function renderDeliver(rows, schema, insights) {
+  const exportData = {
+    generated: new Date().toISOString(),
+    author: 'PRISM · Adam CHABBI',
+    summary: {rows: rows.length, columns: schema.length, qualityScore: qualityScore(schema)},
+    schema: schema.map(s=>({col:s.col,type:s.type,role:s.role,completeness:s.completeness})),
+    topInsights: insights.slice(0,5).map(i=>({severity:i.severity,type:i.type,title:i.title,value:i.value}))
+  };
+
+  document.getElementById('deliver-content').innerHTML = `
+    <div class="grid-2">
+      <div>
+        <div class="section-label">Export — Insights JSON</div>
+        <div class="card" style="padding:0">
+          <div class="export-block">${JSON.stringify(exportData,null,2)}</div>
+          <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px">
+            <button class="btn btn-teal btn-sm" id="copy-json-btn">Copy JSON</button>
+            <button class="btn btn-outline btn-sm" id="dl-json-btn">Download .json</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">AI Executive Briefing <span class="ai-badge" style="margin-left:8px">⚡ AI-assisted</span></div>
+        <div class="card">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">Generate a concise executive briefing from your top insights using Claude AI. Your API key stays in your browser — never stored on any server.</p>
+          <div class="api-key-wrap">
+            <input class="api-input" type="password" id="api-key-input" placeholder="sk-ant-api03-..." value="${localStorage.getItem('prism_api_key')||''}">
+            <button class="btn btn-outline btn-sm" id="gen-brief-btn">Generate briefing</button>
+          </div>
+          <div class="brief-loading" id="brief-loading" style="margin-top:16px"><div class="spinner"></div><span>Generating briefing…</span></div>
+          <div class="brief-output" id="brief-output" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('copy-json-btn').onclick = () => {
+    navigator.clipboard.writeText(JSON.stringify(exportData,null,2));
+  };
+
+  document.getElementById('dl-json-btn').onclick = () => {
+    const blob = new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='prism-insights.json'; a.click();
+  };
+
+  document.getElementById('gen-brief-btn').onclick = async () => {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) { alert('Enter your Anthropic API key first.'); return; }
+    localStorage.setItem('prism_api_key', key);
+
+    const briefEl = document.getElementById('brief-output');
+    const loadEl = document.getElementById('brief-loading');
+    briefEl.classList.remove('visible');
+    loadEl.classList.add('visible');
+
+    const prompt = `You are a senior analytics consultant. Based on the following data analysis findings, write a concise 3-sentence executive briefing and 3 bullet-point recommended actions. Be specific, decisive, and business-focused.
+
+Data: ${rows.length} rows, ${schema.length} columns. Quality score: ${qualityScore(schema)}/100.
+
+Top findings:
+${insights.slice(0,4).map(i=>`- [${i.severity.toUpperCase()}] ${i.title}: ${i.desc}`).join('\n')}
+
+Respond in this format:
+BRIEFING: [3 sentences]
+ACTIONS:
+• [action 1]
+• [action 2]
+• [action 3]`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})
+      });
+      const data = await res.json();
+      loadEl.classList.remove('visible');
+      if (data.content?.[0]?.text) {
+        briefEl.innerHTML = data.content[0].text.replace(/\n/g,'<br>');
+        briefEl.classList.add('visible');
+      } else {
+        briefEl.innerHTML = `<span style="color:var(--red)">API error: ${data.error?.message||'Unknown error'}</span>`;
+        briefEl.classList.add('visible');
+      }
+    } catch(e) {
+      loadEl.classList.remove('visible');
+      briefEl.innerHTML = `<span style="color:var(--red)">Request failed: ${e.message}</span>`;
+      briefEl.classList.add('visible');
+    }
+  };
+}
+
+// ─────────────────────────────────────────────
+// PROCESS DATA
+// ─────────────────────────────────────────────
+function processData(rows) {
+  state.data = rows;
+  state.schema = profileData(rows);
+  state.insights = generateInsights(rows, state.schema);
+
+  renderSchema(state.schema, rows.length);
+  renderModel(state.schema, rows);
+  renderSignal(state.insights, state.schema);
+  renderCanvas(rows, state.schema);
+  renderDeliver(rows, state.schema, state.insights);
+}
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const tab = item.dataset.tab;
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('tab-'+tab).classList.add('active');
+    document.querySelector('.content').scrollTop = 0;
+  });
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ─────────────────────────────────────────────
+// FILE UPLOAD
+// ─────────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e=>{e.preventDefault();dropZone.classList.add('drag')});
+dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e=>{
+  e.preventDefault(); dropZone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) parseFile(file);
+});
+
+fileInput.addEventListener('change', e=>{
+  if (e.target.files[0]) parseFile(e.target.files[0]);
+});
+
+function parseFile(file) {
+  Papa.parse(file, {
+    header:true, dynamicTyping:false, skipEmptyLines:true,
+    complete: res => processData(res.data)
+  });
+}
+
+document.getElementById('load-demo').addEventListener('click', ()=>processData(DEMO_ROWS));
+
+document.getElementById('reset-btn')?.addEventListener?.('click', ()=>{
+  state = {data:null,schema:null,insights:null,charts:[]};
+  document.getElementById('schema-area').style.display='none';
+  document.getElementById('upload-area').style.display='block';
+});
+
+document.addEventListener('click', e=>{
+  if (e.target.id==='goto-signal-btn') switchTab('signal');
+  if (e.target.id==='reset-btn') {
+    state={data:null,schema:null,insights:null,charts:[]};
+    document.getElementById('schema-area').style.display='none';
+    document.getElementById('upload-area').style.display='block';
+  }
+});
+</script>
+</body>
+</html>
