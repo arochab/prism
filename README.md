@@ -4,7 +4,7 @@ Adaptive analytics cockpit for CSV-driven business decision workflows.
 
 ## Status
 
-Preview / prototype. Not a finished product. License posture pending Adam's decision (see License section).
+Preview / prototype. Not production software. License pending. All rights reserved unless a license is added.
 
 ## What It Does
 
@@ -16,9 +16,11 @@ Preview / prototype. Not a finished product. License posture pending Adam's deci
 
 ## Proof
 
-- Screenshot of the analytics cockpit (public-safe / sample data) pending.
-- Optional short GIF showing the business-view to analyst-view switch pending.
-- Live demo: `https://arochab.github.io/prism/`.
+![Prism live demo load state](docs/assets/prism-live-load-state-2026-06-02.png)
+
+- Live demo verified on 2026-06-02: `https://arochab.github.io/prism/`.
+- Screenshot above was captured from the live GitHub Pages demo.
+- Data-loaded cockpit screenshot or GIF with public-safe sample data is still pending.
 
 ## Tech Stack
 
@@ -40,12 +42,4 @@ Preview / prototype. Not a finished product. License posture pending Adam's deci
 
 ## License
 
-- Option A (MIT): only if Adam explicitly intends public reuse of the source.
-- Option B (default): preview, all rights reserved. License pending.
-
-## Status Labels
-
-- prototype
-- preview
-- decision-support
-- csv-analysis
+License pending. All rights reserved unless a license is added.
