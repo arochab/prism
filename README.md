@@ -16,11 +16,12 @@ Preview / prototype. Not production software. License pending. All rights reserv
 
 ## Proof
 
-![Prism live demo load state](docs/assets/prism-live-load-state-2026-06-02.png)
+![Prism data-loaded decision cockpit](docs/assets/prism-data-loaded-screenshot-2026-06-02.png)
 
 - Live demo verified on 2026-06-02: `https://arochab.github.io/prism/`.
-- Screenshot above was captured from the live GitHub Pages demo.
-- Data-loaded cockpit screenshot or GIF with public-safe sample data is still pending.
+- Screenshot above was captured from the live GitHub Pages demo after loading the synthetic CSV sample in `docs/assets/prism-synthetic-sample-2026-06-02.csv`.
+- Sample data is fictional and public-safe.
+- Optional short GIF is still pending.
 
 ## Tech Stack
 
