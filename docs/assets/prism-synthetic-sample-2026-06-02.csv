@@ -1,0 +1,13 @@
+month,region,channel,revenue,cost,conversion_rate
+2026-01,North,Search,124000,38000,0.041
+2026-01,South,Social,91000,31000,0.034
+2026-01,West,Retail Media,76000,26000,0.029
+2026-02,North,Search,132000,40000,0.044
+2026-02,South,Social,97000,32500,0.036
+2026-02,West,Retail Media,82000,27500,0.031
+2026-03,North,Search,146000,42000,0.047
+2026-03,South,Social,103000,33800,0.038
+2026-03,West,Retail Media,88000,29200,0.033
+2026-04,North,Search,151000,43500,0.049
+2026-04,South,Social,109000,35000,0.039
+2026-04,West,Retail Media,93000,30400,0.035
